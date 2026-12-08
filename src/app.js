@@ -6,15 +6,23 @@ import { chapters } from './content.js';
 import { dialogMarkup, shell } from './scenes.js';
 import { clamp, ramp, save, state } from './state.js';
 import { WorkshopScene } from './workshop.js';
-import { ShopScene } from './shop.js';
+
 
 const byId = (id) => document.getElementById(id);
 byId('app').innerHTML = shell();
 byId('origin').addEventListener('design-finished',event => {
+  if(state.legs!==event.detail.legs){
+    state.trace=state.heat=state.bend=state.seal=0;
+    state.tested=state.lit=false;
+    state.modules=[];
+    workshop.torchX=workshop.torchY=undefined;
+  }
   state.legs=event.detail.legs;
   state.design=true;
   save();
-  if (workshop.index===0) workshop.draw();
+  workshop.refreshDesign();
+  workshop.panels.forEach((_,i)=>workshop.render(i));
+  renderLighting();
 });
 startFirstActCamera();
 const initialSceneHash=location.hash;
@@ -34,14 +42,14 @@ let active = -1;
 function go(target, instant = false) {
   const element = typeof target === 'string' ? byId(target) : null;
   const top = element ? element.getBoundingClientRect().top + scrollY : target;
-  const needsOffset = ['origin', 'own-shop', 'epilogue', 'ending'].includes(target);
+  const needsOffset = ['origin', 'epilogue', 'ending'].includes(target);
   const barHeight = document.querySelector('.masthead').offsetHeight;
-  const animate = !reduced.matches && !instant && ['ending', 'own-shop'].includes(target);
+  const animate = !reduced.matches && !instant && ['ending'].includes(target);
   window.scrollTo({ top: Math.max(0, top - (needsOffset ? barHeight : 0)), behavior: animate ? 'smooth' : 'instant' });
 }
 
 const workshop = new WorkshopScene(byId('workshop'), audio, go);
-new ShopScene(byId('own-shop'), audio);
+
 
 function openDialog(key, trigger) {
   dialogueTrigger = trigger;
@@ -158,9 +166,7 @@ function update() {
   document.body.classList.toggle('in-prologue', readingPrologue);
   document.body.classList.toggle('in-first-act', !readingPrologue && y + 25 < workshopSection.offsetTop);
   document.body.classList.toggle('prologue-paper', readingPrologue && byId('drawing-beat').getBoundingClientRect().top <= 25);
-  if (y + viewport >= workshopSection.offsetTop && y <= lighting.offsetTop) {
-    workshop.progress(within(workshopSection, y));
-  }
+
   if (y + viewport >= lighting.offsetTop && y <= city.offsetTop + viewport) {
     const progress = within(lighting, y);
     set(lighting, { camera: quick ? 0 : .85 - progress * .85, install: quick ? 1 : ramp(progress,0,.45), night: ramp(progress,.14,.7), 'light-copy': quick ? 1 : ramp(progress,0,.27) });

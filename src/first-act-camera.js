@@ -1,3 +1,4 @@
+import {legShape as shape,pencilCow} from './cow-study.js';
 export function startFirstActCamera() {
   const act=document.getElementById('origin');
   const pin=act.querySelector('.wish-window'), field=act.querySelector('.form-field');
@@ -9,25 +10,18 @@ export function startFirstActCamera() {
   const narration=['','制作师傅发现，牛腿太短，远远看去不够容易辨认。','','','形状确定了，接下来，要让它真正发光。'];
   const clamp=v=>Math.min(1,Math.max(0,v));
   function ease(a,b,v) {const k=clamp((v-a)/(b-a));return k*k*(3-2*k);}
-  // The source consists of absolute M/L/Q/C coordinate pairs. Keep every
-  // coordinate above the knee fixed, including the entire head and torso.
-  function shape(source,value) {
-    const ratio=.53+.60*value;
-    return source.replace(/(\d+) (\d+)/g,(pair,x,y)=>+y<=546?pair:x+' '+(546+(y-546)*ratio).toFixed(2));
-  }
   const next=get('.form-next');
   const standalone=!document.getElementById('workshop');
   const heading=get('h2'), tools=get('.form-tools'), end=get('.form-complete');
   const body=get('.form-narration'),observe=get('.form-observe'),place=get('.form-place');
-  const old=get('.form-old'), trail=get('.form-trail');
+  const old=get('.form-old'), comparison=get('.leg-comparison');
   let value=0, stage=-1, complete=false, pointer=null, dragStart=0, startValue=0, raf=0, fade;
   function setLegs(n,echo=true) {
     value=clamp(n);
-    if(echo && !reduced.matches) {
-      trail.setAttribute('d',line.getAttribute('d'));
-      fade?.cancel();
-      fade=trail.animate([{opacity:.6},{opacity:0}],{duration:450,fill:'forwards'});
-    }
+    const foot=546+226*(.53+.60*value);
+    get('.leg-rule').setAttribute('d',`M665 546h44m-12 0V${foot}m-32 0h44`);
+    get('output').textContent=(1+.60*value/.53).toFixed(2)+' × 初始腿长';
+    get('[data-finish]').textContent=value>0?'完成设计':'跳过';
     line.setAttribute('d',shape(outline,value));
     detail.setAttribute('d',shape(features,value));
     handle.setAttribute('transform','translate(623 '+(546+226*(.53+.60*value))+')');
@@ -49,13 +43,15 @@ export function startFirstActCamera() {
     if(s===stage)return;
     stage=s; act.dataset.stage=s;
     heading.textContent=captions[s];
-    body.textContent=narration[s];body.hidden=!narration[s];
+    comparison.hidden=s!==4;
+    body.textContent=s===4?'通过夸张腿部比例，扩大腿部之间的负空间，使牛的轮廓在远距离观看时更加清晰。':narration[s];
+    body.hidden=!body.textContent;
     observe.hidden=s!==0;
     place.textContent=s===0?'第一幕　／　一张草图':'第一幕　／　牛形修改';
     heading.classList.remove('arrive'); void heading.offsetWidth; heading.classList.add('arrive');
     tools.hidden=s!==3;end.hidden=s!==4;
     if(s!==4)end.querySelectorAll('details').forEach(note=>note.open=false);
-    old.setAttribute('d',shape(outline,s===2?.94:0));
+    old.setAttribute('d',shape(outline,0));
     handle.setAttribute('tabindex',s===3?'0':'-1');
     if(s!==3 && pointer!==null && handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
   }
@@ -73,9 +69,14 @@ export function startFirstActCamera() {
   });
   get('[data-reset]').onclick=()=>setLegs(0);
   get('[data-finish]').onclick=()=>{
-    if(standalone) next.href='?workshop&legs='+Math.round(30+65*value)+'#workshop';
+
+    const skipped=value===0;
+    if(skipped)setLegs((1-.53)/.60);
+    if(standalone) next.href='?workshop&legs='+(30+65*value)+'#workshop';
+    captions[4]=skipped?'馆藏轮廓对照':'调整前后，站远看一看';
+    comparison.innerHTML=[0,value].map((v,i)=>`<figure><svg viewBox="0 0 1000 900" fill="none" stroke="currentColor" stroke-width="5">${pencilCow(v)}</svg><figcaption>${i?(skipped?'馆藏比例示意':'调整后'):'调整前'} · 数字复原</figcaption></figure>`).join('');
     complete=true;draw();next.focus({preventScroll:true});
-    act.dispatchEvent(new CustomEvent('design-finished',{bubbles:true,detail:{legs:Math.round(30+65*value)}}));
+    act.dispatchEvent(new CustomEvent('design-finished',{bubbles:true,detail:{legs:(30+65*value)}}));
   };
   // Returning to the editing beat lets the reader revise the finished form.
   let lastPos=0;

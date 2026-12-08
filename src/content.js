@@ -1,7 +1,7 @@
 export const chapters = [
   ['prologue', '序幕', '满街霓虹'],
   ['origin', '第一幕', '一张草图'],
-  ['workshop', '第二幕', '霓虹制作工坊'],
+  ['workshop', '第二幕', '一双手'],
   ['lighting', '第三幕', '一块招牌亮起来了'],
   ['city', '第四幕', '一座城市的霓虹'],
   ['epilogue', '第四幕', '再次相遇'],
