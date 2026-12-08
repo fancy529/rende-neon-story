@@ -20,7 +20,6 @@ export function shell() {
     <main>
       ${introScene()}
       ${firstAct()}
-      <div id="own-shop"></div>
       <section id="workshop" class="scene"></section>
       ${lightingScene()}
       ${cityScene()}
@@ -132,7 +131,7 @@ function epilogueScene() {
 }
 
 export function dialogMarkup(key) {
-  if (key === 'chapters') return `<span class="technical-label">STORY INDEX</span><h2 id="dialog-title">章节</h2><ol class="chapter-list">${chapters.map(([id, label, title], index) => `<li><a href="#${id}"><b>${String(index + 1).padStart(2, '0')}</b><span>${label} · ${title}</span></a></li>${id === 'origin' ? '<li class="chapter-sub"><a href="#own-shop"><b>02B</b><span>互动插页 · 我的店，我的招牌</span></a></li>' : ''}`).join('')}</ol>`;
+  if (key === 'chapters') return `<span class="technical-label">STORY INDEX</span><h2 id="dialog-title">章节</h2><ol class="chapter-list">${chapters.map(([id, label, title], index) => `<li><a href="#${id}"><b>${String(index + 1).padStart(2, '0')}</b><span>${label} · ${title}</span></a></li>`).join('')}</ol>`;
   if (key === 'sources') return `<span class="technical-label">SOURCES & CREDITS</span><h2 id="dialog-title">资料与版权</h2><p>历史信息以馆藏、导赏和档案为据。M+ 馆藏招牌：森美餐厅捐赠，2013，© 森美餐厅有限公司。本站并未转载馆藏照片或音频。</p><p>街景、人物、纸样、灯管和招牌均为矢量创作或教学示意。原始草图、精确店面和实际街声未使用。「我的小店」为虚构互动，不是实际客流或营业额预测。工坊为交互解释，不是实作指南。</p><ul class="source-list">${Object.keys(sources).map(source => `<li>${link(source)}</li>`).join('')}</ul>`;
   if (key.startsWith('atlas-')) {
     const record = atlas[Number(key.split('-')[1])];

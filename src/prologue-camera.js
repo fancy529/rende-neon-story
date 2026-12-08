@@ -255,6 +255,7 @@ export async function startPrologueCamera() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let render, active = false, frame = 0, last = -1, lastExit = -1;
 
+  let focusAt=null;
   function draw() {
     frame = 0;
     if (!active) return;
@@ -265,23 +266,31 @@ export async function startPrologueCamera() {
     const exit = Math.max(0,Math.min(1,(distance-travel)/height));
     const ratio = Math.min(devicePixelRatio,2,2200/Math.max(width,height));
     const w = Math.round(width*ratio), h = Math.round(height*ratio);
-    if (p === last && exit === lastExit && canvas.width === w && canvas.height === h) return;
+    if (focusAt===null && p === last && exit === lastExit && canvas.width === w && canvas.height === h) return;
     last = p;
     lastExit = exit;
     const travelUnits = p*750;
     const harbour = Math.min(1,travelUnits/350);
-    const q = Math.max(0,(travelUnits-350)/400);
-    const walk = 21*ease(0,.64,q);
-    const dim = ease(.22,.61,q);
+    const scrollQ = Math.max(0,(travelUnits-350)/400);
+    if(scrollQ<.54)focusAt=null;
+    else if(focusAt===null)focusAt=performance.now();
+    let q=scrollQ;
+    if(focusAt!==null && scrollQ>.58 && !exit){
+      const elapsed=performance.now()-focusAt;
+      q=.58+(scrollQ-.58)*ease(1000,1550,elapsed);
+      if(elapsed<1550)requestDraw();
+    }
+    const walk = 21*ease(0,.53,q);
+    const dim = ease(.16,.54,q);
     const paper = ease(.61,.91,q);
     render(Math.min(1,harbour/.94),walk,dim,w,h);
 
     const arrival = ease(.90,1,harbour);
     // Keep a single silhouette registered as the glass goes dark and the
     // construction marks resolve on the tracing sheet.
-    const turn = ease(.12,.62,q);
-    const close = ease(.20,.72,q);
-    const settle = ease(.75,.97,q);
+    const turn = ease(.1,.55,q);
+    const close = ease(.16,.56,q);
+    const settle = 0;
     const size = Math.min(width*.83,height*.79)*( .105+.895*close-.24*settle );
     cow.style.width = size+'px';
     cow.style.left = (66-16*turn)+'%';
@@ -293,8 +302,8 @@ export async function startPrologueCamera() {
       const isType = part.classList.contains('lp-cow-type');
       const isBoard = part.classList.contains('lp-cow-board');
       if (part.classList.contains('lp-cow-bracket')) part.style.opacity = 1-ease(.31,.55,q);
-      else if (isBoard) part.style.opacity = .88*(1-ease(.54,.70,q));
-      else part.style.opacity = isType ? 1-ease(.54,.76,q) : 1-ease(.73,.91,q);
+      else if (isBoard) part.style.opacity = .88*(1-ease(.61,.76,q));
+      else part.style.opacity = isType ? 1-ease(.62,.77,q) : 1-ease(.73,.91,q);
     }
     pencil.style.opacity = ease(.62,.77,q);
     pencil.style.clipPath = `inset(0 0 ${(1-ink)*100}% 0)`;

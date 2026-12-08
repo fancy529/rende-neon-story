@@ -68,33 +68,88 @@
 .in-first-act .masthead { background:transparent; border-bottom-color:transparent; }
 .masthead .mast-brand>span { font-family:var(--story-heading); font-weight:400; letter-spacing:.035em; }
 
-/* Full-bleed workshop plates follow the Illustrator artboard coordinates. */
-.tube-workshop {height:500svh;background:#100e19;color:#f3eadf}
-.tube-window {overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 78% 14%,#25223788,transparent 48%),linear-gradient(145deg,#101019,#14121d 65%,#12101a)}
-.tube-art {position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
-.tube-art path {fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.tube-guide {stroke:#aaa3ba;stroke-opacity:.5;stroke-width:1.2;stroke-dasharray:5 8}
-.tube-glass-base {stroke:#504b65;stroke-width:10}
-.tube-rim {stroke:#a7a2bd;stroke-width:5;opacity:.47}
-.tube-bloom,.tube-live {stroke:url(#ws-spectrum)}
-.tube-bloom {stroke-width:20;opacity:.68;filter:url(#ws-halo)}
-.tube-live {stroke-width:4}
-.tube-art .tube-hit {stroke:transparent;stroke-width:64;pointer-events:stroke;touch-action:none;cursor:crosshair}
-.tube-dot,.tube-hot {pointer-events:none}
-.tube-dot {fill:#fff3b3;stroke:#eabddf;stroke-width:2}
-.tube-copy {position:absolute;left:var(--copy-x);top:var(--copy-y);width:min(40%,580px);transform:translateY(-.8em)}
-.form-place-label {font:500 14px/1.7 var(--story-body);letter-spacing:.035em;color:#d4beca}
-.tube-copy h2 {margin:4px 0}
-.tube-body {font:400 18px/1.7 var(--story-body);margin:0 0 .6em}
-.tube-instruction {font:400 18px/1.7 var(--story-body);color:#ece4bf}
-.tube-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
-.tube-actions button {padding:2px 0;color:#c4e8de;background:transparent;border:0;border-bottom:1px solid #9cbbac73;font:400 15px/1.7 var(--story-body);cursor:pointer}
-@media(max-width:650px){.tube-copy{width:82%;left:9%;top:48%}.tube-window[data-board="2"] .tube-copy{left:39%;width:57%;top:19%}.tube-window[data-board="1"] .tube-copy{left:22%;width:72%;top:37%}}
-@media(max-height:550px){.tube-copy{top:25%;max-height:68%;overflow:auto}}
-.tube-workshop {height:600svh}
-.tube-dust {pointer-events:none}
-.tube-assembly {position:absolute;right:5%;top:12%;width:48%;height:76%;overflow:visible}
-.tube-window [hidden] {display:none}
-.tube-assembly [data-part] {cursor:grab;touch-action:none;pointer-events:bounding-box}
-.tube-assembly [data-part]:active {cursor:grabbing}
-@media(max-width:650px){.tube-assembly{right:8%;top:9%;width:84%;height:40%}.tube-window[data-board="4"] .tube-copy{top:53%}}
+.wish,.wish-window {background:#e7e5dd;color:#34333a}
+.form-atmosphere {background:radial-gradient(ellipse at 62% 30%,#faf9f1aa,transparent 68%)}
+.form-scatter {display:none}
+.form-place,.form-tools span,.form-narration {color:#515056}
+.form-tools button,.form-end a,.form-end summary {color:#3b4044;border-color:#787575}
+.form-end aside {background:#f5f3ec;color:#37373a}
+.form-field {width:min(77vw,68svh);left:50%;top:43%}
+.form-field .form-tube {stroke:#393940;stroke-width:3;stroke-dasharray:none;stroke-dashoffset:0}
+.form-field .form-detail {opacity:1;stroke-width:2}
+.form-field .form-old {stroke:#8b8986;stroke-width:2;stroke-dasharray:7 6}
+.leg-rule {visibility:hidden}
+.wish[data-stage="3"] .leg-rule {visibility:visible}
+.wish[data-stage="4"] .form-field {visibility:hidden}
+.leg-comparison {position:absolute;inset:17% 8% 35%;display:flex;align-items:center;justify-content:center;gap:8vw}
+.leg-comparison figure {margin:0;text-align:center;width:min(32%,35svh);animation:study-distance .8s ease-out}
+.leg-comparison svg {display:block;width:100%;height:auto}
+.leg-comparison figcaption {font:400 14px/1.7 var(--story-body)}
+@keyframes study-distance {from{transform:scale(1.35)}}
+.in-first-act .masthead,.in-first-act .masthead button {color:#37353b}
+.form-story h2 {text-shadow:none}
+.form-story .form-narration {max-width:36em;margin:.25em 0}
+.craft {position:relative;background:#14161b;color:#deddd9;isolation:isolate}
+.craft-board {height:100svh;min-height:550px;position:relative;overflow:hidden;isolation:isolate;background:#15171c;color:#e6e4de}
+.craft-art {position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.craft-label {position:absolute;top:max(11%,calc(var(--bar-height,64px) + 12px));left:5.27%;font:400 13px/1.5 var(--story-body);letter-spacing:.055em;color:inherit}
+.craft-label b {font-weight:550}
+.craft-copy {position:absolute;width:min(320px,34%);left:9.69%;top:39.34%;pointer-events:none}
+.board-1 .craft-copy {left:50%;top:51%}
+.board-2 .craft-copy {left:50.6%;top:23.2%}
+.board-3 .craft-copy,.board-5 .craft-copy {left:9.69%;top:51%}
+.board-4 .craft-copy {left:15%;top:18%}
+#app main .craft-copy h2 {font:400 48px/1.16 var(--story-heading);color:inherit;letter-spacing:0;margin:0 0 15px;text-wrap:balance}
+.craft-copy p {font:400 18px/1.7 var(--story-body);margin:0;color:inherit}
+.craft-copy .feedback {font-size:15px;margin:8px 0;color:#cfbea6}
+.craft-tools {display:flex;gap:6px 10px;flex-wrap:wrap;pointer-events:auto}
+.craft-tools button {min-height:44px;padding:5px 12px;border:1px solid #96969a70;border-radius:7px;background:transparent;color:inherit;font:400 15px/1.5 var(--story-body);cursor:pointer}
+.craft-tools button:hover,.craft-tools button:focus-visible {background:#9992}
+.board-0 {background-color:#e8e6de;color:#343539;background-image:linear-gradient(#8280801a 1px,transparent 1px),linear-gradient(90deg,#8280801a 1px,transparent 1px);background-size:24px 24px}
+.board-0 .feedback {color:#535451}
+.glass,.pattern,.bend-target,.test-light,.test-glow,.heat-zone,.tick,.electrodes {fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wall {stroke:#868e9b;stroke-width:13}.bore {stroke:#292d37;stroke-width:10}.shine {stroke:#b6bdcc;stroke-width:1.5;opacity:.75;transform:translate(-2px,-2px)}
+.board-0 .route {opacity:.53}.board-0 .wall {stroke:#9c9fa0}.board-0 .bore {stroke:#dcddda}
+.template,.bend-target,.socket {stroke:#94949a;stroke-dasharray:6 8;stroke-width:2;fill:none}
+.tracing {stroke:#38383e;stroke-width:4}
+.trace-hit {stroke:transparent;stroke-width:80;pointer-events:stroke}
+.grab {touch-action:none;cursor:grab}.grab:active {cursor:grabbing}
+.pen {stroke:#474243;stroke-width:2;fill:#9e9284;pointer-events:none}
+.measure {stroke:#777674;stroke-width:1.5;fill:none;pointer-events:none}
+.measure text {font-size:24px;fill:#535357;stroke:none}
+.tick {stroke:#918981;stroke-width:1.4}
+.heated {clip-path:url(#glass-heat);pointer-events:none}
+.torch {cursor:move}.bend-target {stroke:#b0afb5;stroke-width:2}
+.cutaway rect {stroke:#9ba9b8;stroke-width:2;fill:#262b33}
+.electrodes {stroke:#b5a192;stroke-width:6;transition:opacity .4s}
+.particles circle {animation:fill-gas .55s ease-out both}
+@keyframes fill-gas {from{opacity:0;transform:translateX(12px)}}
+.test-light,.test-glow {stroke:#ff945e;stroke-width:7;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease-in-out}
+.test-glow {stroke-width:23;filter:blur(10px);opacity:.52}
+.board-4::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 28% at 65% 57%,#d3522842,transparent);opacity:0;transition:opacity .8s}
+.powered::before {opacity:1}.powered :is(.test-light,.test-glow){stroke-dashoffset:0}
+.backplate {fill:#24272c;stroke:#676974;stroke-width:1.5}
+.assembly :is(.piece,.mounted,.socket) {fill:none;stroke:#b6b9bb;stroke-width:4;stroke-linejoin:round}
+.assembly .socket {stroke:#72747b;stroke-width:3}
+.assembly .piece {pointer-events:bounding-box;stroke:#d9d3c7}
+.assembly text {font:italic 72px/1 sans-serif}.assembly .small-en {font-size:54px}.assembly .cn {font:50px var(--story-body)}
+@media(max-width:680px){
+ .craft-board{min-height:650px}
+ .craft-copy,.board-1 .craft-copy,.board-2 .craft-copy,.board-3 .craft-copy,.board-4 .craft-copy,.board-5 .craft-copy {top:auto;bottom:4%;left:7%;width:84%;padding:12px 0;background:linear-gradient(90deg,#15171cf2,#15171ce6 75%,transparent)}
+ .board-0 .craft-copy{background:linear-gradient(90deg,#e8e6def5,#e8e6deef 75%,transparent)}
+ #app main .craft-copy h2 {font-size:34px}.craft-copy p{font-size:16px}
+ .craft-art .pattern {transform:translate(190px,130px) scale(.68)}
+ .board-5 .assembly {transform:translate(-460px,-180px) scale(1.2)}
+ .leg-comparison{inset-inline:3%;gap:5vw}.leg-comparison figure{width:42%}
+}
+@media(prefers-reduced-motion:reduce){.leg-comparison figure,.particles circle{animation:none}.test-glow,.test-light,.board-4::before{transition:none}}
+.finished-sign {width:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.finished-sign .sign-part {stroke:#777780;stroke-width:5;transition:stroke .35s,filter .65s}
+.energized .finished-sign .sign-part {stroke:#fff3dd;filter:drop-shadow(0 0 4px #ffdcbe)}
+.energized .finished-sign .part-1 {stroke:#a5ffb2;filter:drop-shadow(0 0 5px #68ed87)}
+.energized .finished-sign .part-2 {stroke:#ffaf86;filter:drop-shadow(0 0 4px #fa6751)}
+.board-1 .torch rect:first-child,.bend-end circle:first-child {pointer-events:all}
+@media(max-width:680px){
+ .board-2 .craft-copy {top:15%;bottom:auto;left:35%;width:60%;background:transparent}
+ .board-4 .craft-copy {top:15%;bottom:auto}
+}
