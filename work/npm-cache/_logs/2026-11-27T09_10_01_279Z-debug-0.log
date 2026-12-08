@@ -1,0 +1,100 @@
+0 verbose cli /usr/local/bin/node /usr/local/bin/npm
+1 info using npm@11.13.0
+2 info using node@v24.16.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/wanglinfanxi/Documents/Codex/2026-11-24/creative-developer-2-5d-1978-20/work/prologue-render/.npmrc
+5 silly config load:file:/Users/wanglinfanxi/.npmrc
+6 silly config load:file:/Users/wanglinfanxi/Documents/Codex/2026-11-24/creative-developer-2-5d-1978-20/work/prologue-render/etc/npmrc
+7 verbose title npm install @resvg/resvg-js
+8 verbose argv "install" "--prefix" "work/prologue-render" "--cache" "work/npm-cache" "--no-audit" "--no-fund" "@resvg/resvg-js"
+9 verbose logfile logs-max:10 dir:/Users/wanglinfanxi/Documents/Codex/2026-11-24/creative-developer-2-5d-1978-20/work/npm-cache/_logs/2026-11-27T09_10_01_279Z-
+10 verbose logfile /Users/wanglinfanxi/Documents/Codex/2026-11-24/creative-developer-2-5d-1978-20/work/npm-cache/_logs/2026-11-27T09_10_01_279Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 silly fetch manifest @resvg/resvg-js@*
+15 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js cache-miss
+16 http fetch GET 200 https://registry.npmjs.org/npm 2129ms
+17 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js 8234ms (cache miss)
+18 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js set size:undefined disposed:false
+19 silly placeDep ROOT @resvg/resvg-js@2.6.2 OK for:  want: *
+20 silly fetch manifest @resvg/resvg-js-darwin-x64@2.6.2
+21 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-darwin-x64 cache-miss
+22 silly fetch manifest @resvg/resvg-js-darwin-arm64@2.6.2
+23 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-darwin-arm64 cache-miss
+24 silly fetch manifest @resvg/resvg-js-android-arm64@2.6.2
+25 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-android-arm64 cache-miss
+26 silly fetch manifest @resvg/resvg-js-linux-x64-gnu@2.6.2
+27 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-x64-gnu cache-miss
+28 silly fetch manifest @resvg/resvg-js-linux-x64-musl@2.6.2
+29 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-x64-musl cache-miss
+30 silly fetch manifest @resvg/resvg-js-win32-x64-msvc@2.6.2
+31 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-win32-x64-msvc cache-miss
+32 silly fetch manifest @resvg/resvg-js-linux-arm64-gnu@2.6.2
+33 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm64-gnu cache-miss
+34 silly fetch manifest @resvg/resvg-js-win32-ia32-msvc@2.6.2
+35 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-win32-ia32-msvc cache-miss
+36 silly fetch manifest @resvg/resvg-js-android-arm-eabi@2.6.2
+37 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-android-arm-eabi cache-miss
+38 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-darwin-x64 473ms (cache miss)
+39 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-darwin-x64 set size:undefined disposed:false
+40 silly fetch manifest @resvg/resvg-js-linux-arm64-musl@2.6.2
+41 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm64-musl cache-miss
+42 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm64-musl 525ms (cache miss)
+43 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm64-musl set size:undefined disposed:false
+44 silly fetch manifest @resvg/resvg-js-win32-arm64-msvc@2.6.2
+45 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-win32-arm64-msvc cache-miss
+46 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm64-gnu 1171ms (cache miss)
+47 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm64-gnu set size:undefined disposed:false
+48 silly fetch manifest @resvg/resvg-js-linux-arm-gnueabihf@2.6.2
+49 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm-gnueabihf cache-miss
+50 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-android-arm-eabi 1335ms (cache miss)
+51 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-android-arm-eabi set size:undefined disposed:false
+52 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm-gnueabihf 263ms (cache miss)
+53 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-arm-gnueabihf set size:undefined disposed:false
+54 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-linux-x64-musl 1708ms (cache miss)
+55 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-x64-musl set size:undefined disposed:false
+56 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-win32-arm64-msvc 735ms (cache miss)
+57 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-win32-arm64-msvc set size:undefined disposed:false
+58 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-win32-ia32-msvc 1840ms (cache miss)
+59 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-win32-ia32-msvc set size:undefined disposed:false
+60 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-darwin-arm64 1842ms (cache miss)
+61 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-darwin-arm64 set size:undefined disposed:false
+62 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-linux-x64-gnu 2077ms (cache miss)
+63 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-linux-x64-gnu set size:undefined disposed:false
+64 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-win32-x64-msvc 2914ms (cache miss)
+65 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-win32-x64-msvc set size:undefined disposed:false
+66 http fetch GET 200 https://registry.npmjs.org/@resvg%2fresvg-js-android-arm64 4212ms (cache miss)
+67 silly packumentCache full:https://registry.npmjs.org/@resvg%2fresvg-js-android-arm64 set size:undefined disposed:false
+68 silly placeDep ROOT @resvg/resvg-js-android-arm-eabi@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+69 silly placeDep ROOT @resvg/resvg-js-android-arm64@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+70 silly placeDep ROOT @resvg/resvg-js-darwin-arm64@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+71 silly placeDep ROOT @resvg/resvg-js-darwin-x64@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+72 silly placeDep ROOT @resvg/resvg-js-linux-arm-gnueabihf@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+73 silly placeDep ROOT @resvg/resvg-js-linux-arm64-gnu@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+74 silly placeDep ROOT @resvg/resvg-js-linux-arm64-musl@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+75 silly placeDep ROOT @resvg/resvg-js-linux-x64-gnu@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+76 silly placeDep ROOT @resvg/resvg-js-linux-x64-musl@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+77 silly placeDep ROOT @resvg/resvg-js-win32-arm64-msvc@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+78 silly placeDep ROOT @resvg/resvg-js-win32-ia32-msvc@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+79 silly placeDep ROOT @resvg/resvg-js-win32-x64-msvc@2.6.2 OK for: @resvg/resvg-js@2.6.2 want: 2.6.2
+80 silly reify moves {}
+81 http cache @resvg/resvg-js-darwin-arm64@https://registry.npmjs.org/@resvg/resvg-js-darwin-arm64/-/resvg-js-darwin-arm64-2.6.2.tgz 0ms (cache hit)
+82 http cache @resvg/resvg-js@https://registry.npmjs.org/@resvg/resvg-js/-/resvg-js-2.6.2.tgz 0ms (cache hit)
+83 silly tarball no local data for @resvg/resvg-js-darwin-arm64@https://registry.npmjs.org/@resvg/resvg-js-darwin-arm64/-/resvg-js-darwin-arm64-2.6.2.tgz. Extracting by manifest.
+84 silly tarball no local data for @resvg/resvg-js@https://registry.npmjs.org/@resvg/resvg-js/-/resvg-js-2.6.2.tgz. Extracting by manifest.
+85 http fetch GET 200 https://registry.npmjs.org/@resvg/resvg-js/-/resvg-js-2.6.2.tgz 262ms (cache miss)
+86 http fetch GET 200 https://registry.npmjs.org/@resvg/resvg-js-darwin-arm64/-/resvg-js-darwin-arm64-2.6.2.tgz 10549ms (cache miss)
+87 silly ADD node_modules/@resvg/resvg-js-darwin-arm64
+88 silly ADD node_modules/@resvg/resvg-js
+89 verbose cwd /Users/wanglinfanxi/Documents/Codex/2026-11-24/creative-developer-2-5d-1978-20
+90 verbose os Darwin 25.6.0
+91 verbose node v24.16.0
+92 verbose npm  v11.13.0
+93 notice
+93 notice New major version of npm available! 11.13.0 -> 12.2.3
+93 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+93 notice To update run: npm install -g npm@12.2.3
+93 notice  { force: true, Symbol(proc-log.meta): true }
+94 verbose exit 0
+95 info ok

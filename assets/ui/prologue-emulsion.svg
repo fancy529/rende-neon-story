@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <filter id="emulsion" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".38 .46" numOctaves="2" seed="27" result="fine"/>
+    <feColorMatrix in="fine" type="matrix" values="0 0 0 0 .93  0 0 0 0 .81  0 0 0 0 .68  7 0 0 0 -4.68" result="warm"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".18 .25" numOctaves="3" seed="61" result="coarse"/>
+    <feColorMatrix in="coarse" type="matrix" values="0 0 0 0 .34  0 0 0 0 .32  0 0 0 0 .47  7 0 0 0 -5.05" result="cool"/>
+    <feMerge result="specks"><feMergeNode in="warm"/><feMergeNode in="cool"/></feMerge>
+    <feTurbulence type="fractalNoise" baseFrequency=".009 .014" numOctaves="3" seed="46" result="mottle"/>
+    <feColorMatrix in="mottle" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 4 0 0 -1.50" result="density"/>
+    <feComposite in="specks" in2="density" operator="in"/>
+  </filter>
+  <rect width="1440" height="900" filter="url(#emulsion)"/>
+</svg>
