@@ -25,11 +25,7 @@ byId('origin').addEventListener('design-finished',event => {
   renderLighting();
 });
 startFirstActCamera();
-const initialSceneHash=location.hash;
-startPrologueCamera().then(() => {
-  if(initialSceneHash===location.hash && /^(#wish-|#origin$|#workshop$)/.test(initialSceneHash))
-    document.getElementById(initialSceneHash.slice(1))?.scrollIntoView({behavior:'instant'});
-});
+startPrologueCamera();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const audio = new AudioController();
 const sceneElements = chapters.map(([id]) => byId(id));

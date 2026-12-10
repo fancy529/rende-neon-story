@@ -30,8 +30,6 @@ export function startFirstActCamera() {
   function draw() {
     raf=0;
     const h=pin.offsetHeight, pos=-act.getBoundingClientRect().top/h;
-    const overlap=pos<0 && pos>-1 && !reduced.matches && document.querySelector('.lp-approach.has-camera');
-    pin.style.translate=overlap?'0 '+pos*h+'px':'';
     const s=pos<.9?0:pos<1.75?1:pos<2.65?2:complete?4:3;
     const far=ease(.55,1.4,pos)*(1-ease(1.96,2.85,pos));
     const distance=reduced.matches?Number(s===1):far;

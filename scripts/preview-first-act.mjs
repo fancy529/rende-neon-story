@@ -29,8 +29,6 @@ const launch=`if(new URLSearchParams(location.search).has('workshop')){
   await import('wl/app.js');
 }else{
   (await import('wl/first-act-camera.js')).startFirstActCamera();
-  const initialHash=location.hash;
   await (await import('wl/prologue-camera.js')).startPrologueCamera();
-  if(initialHash===location.hash && /^(#wish-|#origin$)/.test(initialHash)) document.getElementById(initialHash.slice(1))?.scrollIntoView({behavior:'instant'});
 }`;
 fs.writeFileSync('outputs/writing-with-light-prologue-double-exposure.html',`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>认得｜一块霓虹招牌的诞生与城市记忆</title><style>:root{--gutter:clamp(16px,4.15vw,74px);color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#100e1b}a{color:inherit}${css}</style><script type="importmap">${JSON.stringify({imports})}</script></head><body><main>${page}</main><script type="module">${launch}</script></body></html>`);
