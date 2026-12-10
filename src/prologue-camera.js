@@ -345,7 +345,17 @@ export async function startPrologueCamera() {
     draw();
   }
   try {
-    await Promise.all(images.map(image => image.decode()));
+    await Promise.all(images.map(async image => {
+      try {
+        await image.decode();
+      } catch (error) {
+        const source=new URL(image.currentSrc || image.src,document.baseURI);
+        if (!/^https?:$/.test(source.protocol)) throw error;
+        source.searchParams.set('retry','1');
+        image.src=source.href;
+        await image.decode();
+      }
+    }));
     render = makeCameraRenderer(canvas,images,placements);
   } catch (error) {
     console.warn('Prologue camera:',error);
