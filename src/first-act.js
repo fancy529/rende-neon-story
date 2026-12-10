@@ -24,8 +24,8 @@ export function firstAct() {
       <div class="leg-comparison" hidden></div><div class="form-story"><h2 aria-live="polite">但这头牛的模样，还需要一点修改。</h2>
         <p class="form-narration" hidden></p>
         <div class="form-end form-observe"><a href="#wish-observe">看看哪里需要调整</a></div>
-        <div class="form-tools" hidden><span>上下拖动牛蹄节点　<output></output></span><button data-reset>恢复原形</button><button data-finish>跳过</button></div>
-        <div class="form-end form-complete" hidden><details name="form-notes"><summary>工匠手札01｜${notes.design[1]}</summary><aside><p>${notes.design[2]}</p><p>${notes.design[3]}</p></aside></details><details name="form-notes"><summary>查看历史资料</summary><aside><strong>森美餐厅　约 1978 年</strong><p>叶联以安格斯牛为原型设计招牌。M+ 访谈记载，制作师傅担心远看难以辨认，叶联于是加长了牛腿。</p><p>本页可变轮廓为当代数字复原。真实招牌及口述记录见下列馆藏资料。</p>${link('object','M+ 馆藏 ↗')}　${link('removal','设计访谈 ↗')}　${link('audio','家人口述 ↗')}</aside></details><a href="#workshop" class="form-next">进入第二幕 · 一双手 →</a></div>
+        <div class="form-tools" hidden><span>上下拖动牛蹄节点　<output></output></span><button data-finish disabled>完成设计</button><button data-reset>恢复原形</button></div>
+        <div class="form-end form-complete" hidden><details name="form-notes"><summary>工匠手札01｜${notes.design[1]}</summary><aside><p>${notes.design[2]}</p><p>${notes.design[3]}</p></aside></details><details name="form-notes"><summary>查看历史资料</summary><aside><strong>森美餐厅　约 1978 年</strong><p>叶联以安格斯牛为原型设计招牌。M+ 访谈记载，制作师傅担心远看难以辨认，叶联于是加长了牛腿。</p><p>本页可变轮廓为当代数字复原。真实招牌及口述记录见下列馆藏资料。</p>${link('object','M+ 馆藏 ↗')}　${link('removal','设计访谈 ↗')}　${link('audio','家人口述 ↗')}</aside></details><button data-revise>重新调整</button><a href="#workshop" class="form-next">进入第二幕 · 一双手 →</a></div>
       </div>
     </div>
   </section>`;

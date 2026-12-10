@@ -1,4 +1,5 @@
 import {legShape as shape,pencilCow} from './cow-study.js';
+import {state} from './state.js';
 export function startFirstActCamera() {
   const act=document.getElementById('origin');
   const pin=act.querySelector('.wish-window'), field=act.querySelector('.form-field');
@@ -15,13 +16,13 @@ export function startFirstActCamera() {
   const heading=get('h2'), tools=get('.form-tools'), end=get('.form-complete');
   const body=get('.form-narration'),observe=get('.form-observe'),place=get('.form-place');
   const old=get('.form-old'), comparison=get('.leg-comparison');
-  let value=0, stage=-1, complete=false, pointer=null, dragStart=0, startValue=0, raf=0, fade;
-  function setLegs(n,echo=true) {
+  let value=0, stage=-1, complete=state.design, pointer=null, dragStart=0, startValue=0, raf=0;
+  function setLegs(n) {
     value=clamp(n);
     const foot=546+226*(.53+.60*value);
     get('.leg-rule').setAttribute('d',`M665 546h44m-12 0V${foot}m-32 0h44`);
     get('output').textContent=(1+.60*value/.53).toFixed(2)+' × 初始腿长';
-    get('[data-finish]').textContent=value>0?'完成设计':'跳过';
+    get('[data-finish]').disabled=value===0;
     line.setAttribute('d',shape(outline,value));
     detail.setAttribute('d',shape(features,value));
     handle.setAttribute('transform','translate(623 '+(546+226*(.53+.60*value))+')');
@@ -66,28 +67,29 @@ export function startFirstActCamera() {
     if(e.key in values){e.preventDefault();setLegs(values[e.key]);}
   });
   get('[data-reset]').onclick=()=>setLegs(0);
+  function showComparison(){
+    if(standalone)next.href='?workshop&legs='+(30+65*value)+'#workshop';
+    captions[4]='调整前后，站远看一看';
+    comparison.innerHTML=[0,value].map((v,i)=>`<figure><svg viewBox="0 0 1000 900" fill="none" stroke="currentColor" stroke-width="5">${pencilCow(v)}</svg><figcaption>${i?'调整后':'调整前'} · 数字复原</figcaption></figure>`).join('');
+  }
   get('[data-finish]').onclick=()=>{
-
-    const skipped=value===0;
-    if(skipped)setLegs((1-.53)/.60);
-    if(standalone) next.href='?workshop&legs='+(30+65*value)+'#workshop';
-    captions[4]=skipped?'馆藏轮廓对照':'调整前后，站远看一看';
-    comparison.innerHTML=[0,value].map((v,i)=>`<figure><svg viewBox="0 0 1000 900" fill="none" stroke="currentColor" stroke-width="5">${pencilCow(v)}</svg><figcaption>${i?(skipped?'馆藏比例示意':'调整后'):'调整前'} · 数字复原</figcaption></figure>`).join('');
-    complete=true;draw();next.focus({preventScroll:true});
-    act.dispatchEvent(new CustomEvent('design-finished',{bubbles:true,detail:{legs:(30+65*value)}}));
+    if(value===0)return;
+    complete=true;showComparison();draw();next.focus({preventScroll:true});
+    act.dispatchEvent(new CustomEvent('design-finished',{bubbles:true,detail:{legs:30+65*value}}));
   };
-  // Returning to the editing beat lets the reader revise the finished form.
-  let lastPos=0;
-  addEventListener('scroll',()=>{
-    const pos=-act.getBoundingClientRect().top/pin.offsetHeight;
-    if(complete && pos<2.55 && lastPos>=2.55)complete=false;
-    lastPos=pos;schedule();
-  },{passive:true});
+  get('[data-revise]').onclick=()=>{
+    complete=false;
+    act.dispatchEvent(new Event('design-edit',{bubbles:true}));
+    draw();handle.focus({preventScroll:true});
+  };
+  addEventListener('scroll',schedule,{passive:true});
   addEventListener('resize',schedule);reduced.addEventListener('change',schedule);
   const stops={'wish-store':0,'wish-observe':1.15,'wish-study':2.85,'wish-workshop':2.85,'wish-lit':2.85};
   for(const [id,pos] of Object.entries(stops)){
     const marker=document.createElement('span');marker.id=id;marker.style.cssText='position:absolute;top:'+pos*100+'svh';act.append(marker);
   }
   if(location.hash.slice(1) in stops)document.getElementById(location.hash.slice(1)).scrollIntoView();
-  setLegs(0,false);draw();
+  setLegs(complete?(state.legs-30)/65:0);
+  if(complete)showComparison();
+  draw();
 }

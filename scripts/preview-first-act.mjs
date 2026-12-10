@@ -25,7 +25,7 @@ const launch=`if(new URLSearchParams(location.search).has('workshop')){
   }
   const {state,save}=await import('wl/state.js');
   const legs=Number(new URLSearchParams(location.search).get('legs'));
-  if(legs>=30 && legs<=95){state.legs=legs;state.design=true;save()}
+  if(legs>=30 && legs<=95){state.legs=legs;state.design=true;state.enteredWorkshop=true;save()}
   await import('wl/app.js');
 }else{
   (await import('wl/first-act-camera.js')).startFirstActCamera();
