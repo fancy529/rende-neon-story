@@ -208,26 +208,6 @@ export async function startPrologueCamera() {
   }));
   const cow = third.querySelector('.lp-sammy');
   const desk = fourth.querySelector('.lp-paper');
-  const bench = document.createElement('div');
-  bench.className = 'lp-bench-under-sheet';
-  bench.hidden = true;
-  bench.setAttribute('aria-hidden','true');
-  const sheet = desk.cloneNode(true);
-  sheet.setAttribute('aria-hidden','true');
-  sheet.classList.add('lp-loose-sheet');
-  sheet.hidden = true;
-  const deskImage = desk.querySelector('.lp-desk-art');
-  // Corners of the tracing sheet in the painted desk, before object-fit:cover.
-  const corners = [[.128,.118],[.829,.074],[.852,.894],[.141,.946]];
-  function paperEdge(width,height) {
-    const turned = matchMedia('(max-aspect-ratio: 3/4)').matches;
-    const imageAspect = deskImage.naturalWidth/deskImage.naturalHeight || 16/9;
-    const drawWidth = Math.max(turned ? height : width,(turned ? width : height)*imageAspect);
-    return corners.map(([u,v]) => {
-      const x = (u-.5)*drawWidth, y = (v-.5)*drawWidth/imageAspect;
-      return (width/2+(turned?-y:x))+'px '+(height/2+(turned?x:y))+'px';
-    });
-  }
   const neon = cow.querySelector('svg');
   const pencil = document.createElementNS(neon.namespaceURI,'g');
   pencil.setAttribute('class','lp-pencil-lines');
@@ -253,9 +233,10 @@ export async function startPrologueCamera() {
   canvas.setAttribute('aria-hidden','true');
   canvas.className = 'lp-camera-frame';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  track.classList.toggle('camera-pending',!motion.matches);
   let render, active = false, frame = 0, last = -1, lastExit = -1;
 
-  let focusAt=null;
+  let focusAt=null, holding=false;
   function draw() {
     frame = 0;
     if (!active) return;
@@ -266,24 +247,25 @@ export async function startPrologueCamera() {
     const exit = Math.max(0,Math.min(1,(distance-travel)/height));
     const ratio = Math.min(devicePixelRatio,2,2200/Math.max(width,height));
     const w = Math.round(width*ratio), h = Math.round(height*ratio);
-    if (focusAt===null && p === last && exit === lastExit && canvas.width === w && canvas.height === h) return;
+    if (!holding && p === last && exit === lastExit && canvas.width === w && canvas.height === h) return;
     last = p;
     lastExit = exit;
     const travelUnits = p*750;
     const harbour = Math.min(1,travelUnits/350);
     const scrollQ = Math.max(0,(travelUnits-350)/400);
-    if(scrollQ<.54)focusAt=null;
+    if(scrollQ<.54 || scrollQ>=.84)focusAt=null;
     else if(focusAt===null)focusAt=performance.now();
     let q=scrollQ;
+    holding=false;
     if(focusAt!==null && scrollQ>.58 && !exit){
       const elapsed=performance.now()-focusAt;
       q=.58+(scrollQ-.58)*ease(1000,1550,elapsed);
-      if(elapsed<1550)requestDraw();
+      if(elapsed<1550){holding=true;requestDraw();}
     }
     const walk = 21*ease(0,.53,q);
     const dim = ease(.16,.54,q);
     const paper = ease(.61,.91,q);
-    render(Math.min(1,harbour/.94),walk,dim,w,h);
+    if(q<.92)render(Math.min(1,harbour/.94),walk,dim,w,h);
 
     const arrival = ease(.90,1,harbour);
     // Keep a single silhouette registered as the glass goes dark and the
@@ -309,23 +291,8 @@ export async function startPrologueCamera() {
     pencil.style.clipPath = `inset(0 0 ${(1-ink)*100}% 0)`;
     desk.style.opacity = paper;
     desk.style.transform = `scale(${1+.16*(1-settle)})`;
-    bench.hidden = sheet.hidden = exit === 0;
-    canvas.style.visibility = exit>0 ? 'hidden' : '';
-    if (exit>0) {
-      const boundary = paperEdge(width,height);
-      const outline = boundary.join(',');
-      sheet.style.clipPath = 'polygon('+outline+')';
-      desk.style.clipPath = 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+outline+','+boundary[0]+')';
-      // Both the ink and its paper travel together, ahead of the wooden bench.
-      const lift = ease(0,1,exit);
-      sheet.style.setProperty('--reflected-light',Math.sin(Math.PI*lift)*.68);
-      const feather = height*.19*Math.sin(exit*Math.PI);
-      pin.style.maskImage = `linear-gradient(to bottom,black calc(100% - ${height*.14*lift+feather}px),transparent calc(100% - ${height*.14*lift}px))`;
-      sheet.style.translate = cow.style.translate = (-width*.07*lift)+'px '+(-height*.4*lift)+'px';
-      bench.style.translate = desk.style.translate = '0 '+(-height*.14*lift)+'px';
-    } else {
-      pin.style.maskImage = desk.style.clipPath = desk.style.translate = cow.style.translate = '';
-    }
+    // Paper and ink leave in the same native scroll layer.
+    canvas.style.visibility = q>=.92 ? 'hidden' : '';
     const opacity = [1-ease(0,.13,harbour),
       ease(.81,.94,harbour)*(1-ease(.04,.20,q)),
       ease(.36,.52,q)*(1-ease(.57,.70,q)),ease(.85,.97,q)*(1-ease(0,.23,exit))];
@@ -339,7 +306,11 @@ export async function startPrologueCamera() {
   }
   function configure() {
     const enabled = Boolean(render) && !motion.matches;
-    if (enabled === active) return;
+    if (enabled === active && !track.classList.contains('camera-pending')) return;
+    const origin=document.getElementById('origin');
+    const previousTop=origin?.getBoundingClientRect().top;
+    const preserveReading=previousTop<innerHeight && scrollY>0;
+    const linkedShot=anchors.find(({id,shot})=>location.hash==='#'+id && Math.abs(shot.getBoundingClientRect().top)<2);
     active = enabled;
     last = -1;
     if (active) {
@@ -350,12 +321,10 @@ export async function startPrologueCamera() {
         track.append(marker);
       });
       pin.prepend(canvas);
-      canvas.after(bench,desk,sheet,cow);
+      canvas.after(desk,cow);
       neon.append(pencil);
     } else {
       canvas.remove();
-      bench.remove();
-      sheet.remove();
       pin.style.removeProperty('mask-image');
       anchors.forEach(({shot,marker,id}) => { marker.remove(); shot.id = id; });
       third.querySelector('.lp-object-field').after(cow);
@@ -370,6 +339,9 @@ export async function startPrologueCamera() {
       }
     }
     track.classList.toggle('has-camera',active);
+    track.classList.remove('camera-pending');
+    if(preserveReading)scrollBy({top:origin.getBoundingClientRect().top-previousTop,behavior:'instant'});
+    else if(active && linkedShot)linkedShot.marker.scrollIntoView({behavior:'instant'});
     draw();
   }
   try {
@@ -379,8 +351,6 @@ export async function startPrologueCamera() {
     console.warn('Prologue camera:',error);
   }
   configure();
-  const destination = anchors.find(({id}) => location.hash === '#'+id);
-  if (active && destination) destination.marker.scrollIntoView({behavior:'instant'});
   addEventListener('scroll',requestDraw,{passive:true});
   addEventListener('resize',requestDraw);
   addEventListener('pageshow',requestDraw);

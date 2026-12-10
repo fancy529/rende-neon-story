@@ -429,7 +429,7 @@
 
 /* The pinned camera has 350 viewport units to reach the street and 400 to
    follow the hanging sign into the drawing. */
-.lp-approach.has-camera { height: 850svh; }
+.lp-approach.has-camera,.lp-approach.camera-pending { height:850svh; }
 .lp-passing { position: absolute; inset: 0; pointer-events: none; }
 .lp-illustration .lp-passing-sign {
   left: var(--sign-x,80%); top: var(--sign-y,28%); width: var(--sign-width,5.2%);
