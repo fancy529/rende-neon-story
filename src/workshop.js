@@ -1,4 +1,4 @@
-import {clamp, state, save} from './state.js';
+import {clamp, state, save, craftCompletion} from './state.js';
 import {cowOutline,frontLegStroke} from './prologue-art.js';
 import {legShape, signParts} from './cow-study.js';
 
@@ -9,6 +9,14 @@ const boards = [
   ['封装、抽气与充气','走进灯管内部','先封接两端电极，从排气口抽走空气，再充入低压气体。','M473 -1V240Q473 270 503 270H1134Q1164 270 1164 300V769'],
   ['灯管试亮','光从哪里来？','接通电源，观察填充气体放电时，这段玻璃管怎样亮起来。','M1164 -1V418Q1164 448 1134 448H251Q221 448 221 478V769'],
   ['招牌组装','让每一笔光各归其位','把牛形、中英文店名分别拖到虚线底板上。装好后，去街头点亮整块招牌。','M221 -1V150Q221 180 251 180H598'],
+];
+const results=[
+  ['纸样描好了','牛蹄的转折已经标在纸上，可以按这段轮廓准备玻璃管。'],
+  ['玻璃软化了','两道刻痕之间已受热，可以趁柔软时弯出转角。'],
+  ['转角对齐了','弯好的玻璃管贴合了纸样，接下来要封上电极。'],
+  ['低压气体已充入','电极已封接，空气已抽出。这段玻璃管可以试亮了。'],
+  ['这段灯管亮了','电流通过管内气体，光沿着刚才弯出的转角亮起。'],
+  ['三段灯管已就位','牛形轮廓和中英文店名已装好，该去街头点亮它了。']
 ];
 const glass = (d,cls='') => `<g class="glass ${cls}"><path d="${d}" class="wall"/><path d="${d}" class="bore"/><path d="${d}" class="shine"/></g>`;
 const labels=['牛形轮廓','英文店名','中文店名'];
@@ -23,18 +31,41 @@ function stageArt(i) {
       <g class="trace-cursor"><circle class="grip-ring" r="14"/><circle r="4" fill="#353a39"/></g>
       <path class="trace-hit grab"/><circle class="trace-grip grab" r="26" fill="transparent"/>
       <g class="measure"><path d="m0 0 17 18h44"/><text x="20" y="38">弯折位置</text></g></g>`;
-    case 1:return '<path class="heat-zone" pathLength="1" d="M790 192H370"/><circle class="heated" r="49" cy="192" cx="765" fill="url(#heat-wash)"/><path class="tick" d="M370 170v44m420-44v44"/><path class="heat-direction" d="M628 237H547m12-10-12 10 12 10"/><g class="torch grab" transform="translate(790 192)"><rect x="-61" y="-26" width="150" height="180" fill="transparent"/><path d="M0 0Q-8 41 20 70Q31 41 0 0" fill="#f89966"/><path d="M12 29Q11 56 21 69Q24 54 12 29" fill="#badfff"/><path d="m19 69 9-4 14 38-13 5Z" fill="#8b93a0"/><rect x="26" y="104" width="36" height="71" rx="8" fill="#555764" stroke="#c5b7a5"/><path d="M33 128h22m-22 9h22m-22 9h22" stroke="#e6d4b5" stroke-width="3"/></g>';
+    case 1:return `
+      <defs>
+        <linearGradient id="torch-metal"><stop stop-color="#434558"/><stop offset=".22" stop-color="#9baec1"/><stop offset=".38" stop-color="#d3ccd2"/><stop offset=".59" stop-color="#837b94"/><stop offset=".88" stop-color="#494659"/><stop offset="1" stop-color="#bc9c92"/></linearGradient>
+        <linearGradient id="torch-grip" x2="1" y2=".35"><stop stop-color="#444559"/><stop offset=".3" stop-color="#878498"/><stop offset=".52" stop-color="#666479"/><stop offset=".92" stop-color="#3a384a"/><stop offset="1" stop-color="#a78b86"/></linearGradient>
+        <linearGradient id="torch-flame" x1=".4" y1="0" x2=".65" y2="1"><stop stop-color="#fff4b6"/><stop offset=".3" stop-color="#fdc36e"/><stop offset=".63" stop-color="#ff88b3"/><stop offset="1" stop-color="#94b9ff"/></linearGradient>
+        <radialGradient id="flame-aura"><stop stop-color="#fff29a" stop-opacity=".85"/><stop offset=".28" stop-color="#ffc67b" stop-opacity=".52"/><stop offset=".55" stop-color="#fd81ad" stop-opacity=".28"/><stop offset=".79" stop-color="#a67be5" stop-opacity=".17"/><stop offset="1" stop-color="#8888ce" stop-opacity="0"/></radialGradient>
+      </defs>
+      <path class="heat-zone" pathLength="1" d="M790 192H370"/>
+      <circle class="heated" r="49" cy="192" cx="765" fill="url(#heat-wash)"/>
+      <path class="tick" d="M370 170v44m420-44v44"/><path class="heat-direction" d="M628 237H547m12-10-12 10 12 10"/>
+      <g class="torch grab" transform="translate(790 192)">
+        <rect x="-61" y="-26" width="150" height="205" fill="transparent" pointer-events="all"/>
+        <g class="flame-light" pointer-events="none">
+          <ellipse class="tip-reflection" cx="-9" cy="-15" rx="111" ry="74" fill="url(#flame-aura)"/>
+          <ellipse transform="rotate(-16 8 31)" cx="8" cy="31" rx="29" ry="69" fill="url(#flame-aura)"/>
+          <path d="M-3 -5C4 17 -4 26 7 49Q12 60 20 73Q29 46 14 28Q7 21 -3 -5Z" fill="url(#torch-flame)"/>
+          <path d="M8 34Q19 44 20 70Q9 54 8 34Z" fill="#e3f8ff"/>
+        </g>
+        <path d="m14 68 12-5 13 34-12 5Z" fill="url(#torch-metal)" stroke="#bbacbc" stroke-width=".9"/>
+        <path d="m23 89 17-6 5 14-17 6Z" fill="url(#torch-metal)"/>
+        <path d="M25 101Q25 97 31 96l14-4q6-1 8 5l17 66q1 6-5 8l-19 5q-7 1-9-6Z" fill="url(#torch-grip)" stroke="#a49aaa" stroke-width="1.25"/>
+        <path d="m33 113 19-5m-17 11 19-5m-17 11 19-5m-17 11 19-5" stroke="#2c293b" stroke-width="2"/>
+        <path d="m40 153 4 16 18-5" fill="none" stroke="#cab6bf" opacity=".7"/>
+      </g>`;
     case 2:return '<path class="bend-target" d="M181 -1V515Q181 545 211 545H443Q473 545 473 575V769"/>'+glass('M473 699V769','bend-join')+glass('','bend-glass')+'<circle class="bend-socket" cx="473" cy="699" r="13"/>'+'<g class="bend-end grab"><ellipse rx="82" ry="44" fill="transparent"/><circle class="grip-ring" r="16"/><circle r="7" fill="#ffe2a8"/></g>';
-    case 3:return '<g class="cutaway"><rect x="473" y="230" width="615" height="80" rx="40"/><g class="particles"></g><path class="electrodes" d="M478 270h40m-3-19v38m565-19h-40m4-19v38"/></g>';
+    case 3:return '<defs><linearGradient id="section-glass" x2="0" y2="1"><stop stop-color="#a2a9bb" stop-opacity=".63"/><stop offset=".12" stop-color="#6c8a9b" stop-opacity=".5"/><stop offset=".33" stop-color="#313447" stop-opacity=".93"/><stop offset=".7" stop-color="#242733"/><stop offset=".9" stop-color="#827188" stop-opacity=".6"/><stop offset="1" stop-color="#b7a0a4" stop-opacity=".7"/></linearGradient></defs><g class="cutaway"><rect x="473" y="230" width="615" height="80" rx="40"/><g class="particles"></g><path class="electrodes" d="M478 270h40m-3-19v38m565-19h-40m4-19v38"/></g>';
     case 4:return '<path class="test-glow" pathLength="1" d="'+boards[i][3]+'"/><path class="test-light" pathLength="1" d="'+boards[i][3]+'"/>';
     default:return '<g class="assembly"></g>';
   }
 }
 function controls(i){
   return [
-    '<button data-action="assist">辅助描线</button>',
-    '<button data-action="assist">辅助加热</button>',
-    '<button data-action="assist">辅助弯折</button><button data-dialog="bend">为什么需要吹气？</button>',
+    '<button data-action="assist">分段描线</button>',
+    '<button data-action="assist">分段加热</button>',
+    '<button data-action="assist">分段弯折</button><button data-dialog="bend">为什么需要吹气？</button>',
     '<button data-action="gas"></button>',
     '<button data-action="power"></button>',
     '<button data-action="install"></button><button data-dialog="assembly">工匠手札</button>'
@@ -42,17 +73,19 @@ function controls(i){
 }
 
 export class WorkshopScene {
-  constructor(section,audio,navigate){
+  constructor(section,audio){
     this.section=section;
     this.audio=audio;
-    this.navigate=navigate;
+
     section.className='craft';
     section.innerHTML=boards.map(([label,title,body,path],i)=>`<article class="craft-board board-${i}" id="craft-${i+1}" aria-label="${label}">
-      <svg class="craft-art" viewBox="${i===0?'556 418 285 425':'0 0 1366 768'}" preserveAspectRatio="${i===0?'xMidYMid meet':'none'}" aria-label="${label}操作区">
+      <canvas class="craft-atmos" aria-hidden="true"></canvas>
+      <svg class="craft-art" viewBox="${i===0?'556 418 285 425':'0 0 1366 768'}" preserveAspectRatio="${i===0?'xMidYMid meet':'none'}" aria-label="${label}操作区" style="--glass-edge:url(#edge-${i})">
+        <defs><linearGradient id="edge-${i}" x2="1" y2=".42" gradientUnits="objectBoundingBox"><stop stop-color="#71859e"/><stop offset=".29" stop-color="#b5b8c8"/><stop offset=".5" stop-color="#9093b4"/><stop offset=".74" stop-color="#c6aaae"/><stop offset="1" stop-color="#7a9fa4"/></linearGradient></defs>
         ${i===1?'<defs><radialGradient id="heat-wash"><stop stop-color="#ffb26f"/><stop offset=".42" stop-color="#ff6638" stop-opacity=".7"/><stop offset="1" stop-color="#ff6638" stop-opacity="0"/></radialGradient><clipPath id="glass-heat"><rect x="205" y="186" width="865" height="12" rx="6"/></clipPath></defs>':''}
         ${i<1||i===2?'':glass(path,'route')}${stageArt(i)}
       </svg>${i===0?'<svg class="paper-guide" viewBox="0 0 1366 768" preserveAspectRatio="none" aria-hidden="true"><path/></svg>':''}<div class="craft-label">第二幕　／　一双手　 <b>0${i+1}</b>　${label}</div>
-      <div class="craft-copy">${i===0?'<figure class="source-design"><svg viewBox="35 45 940 775" aria-label="第一幕牛形设计稿，深色实线标出前腿"><path class="source-outline"/><path class="source-leg"/></svg><figcaption>牛形设计稿 · 前腿取样</figcaption></figure>':''}<h2>${title}</h2><p>${body}</p><p class="feedback" role="status"></p><div class="craft-tools">${controls(i)}${i<3||i===5?'<button data-action="redo" hidden>重做本步</button>':''}<button data-action="next">${i===5?'前往街道':'下一道工序'} →</button></div></div></article>`).join('');
+      <div class="craft-copy">${i===0?'<figure class="source-design"><svg viewBox="35 45 940 775" aria-label="第一幕牛形设计稿，深色实线标出前腿"><path class="source-outline"/><path class="source-leg"/></svg><figcaption>牛形设计稿 · 前腿取样</figcaption></figure>':''}<h2 tabindex="-1">${title}</h2><p>${body}</p><p class="feedback" role="status"></p><div class="craft-tools">${controls(i)}${i<3||i===5?'<button data-action="redo" hidden>重做本步</button>':''}<button data-action="next">${i===5?'前往街道':'下一道工序'} →</button></div></div></article>`).join('');
     this.panels=[...section.querySelectorAll('article')];
     this.panels.forEach((el,i)=>{
       el.addEventListener('click',e=>{
@@ -69,6 +102,18 @@ export class WorkshopScene {
       svg.addEventListener('pointerup',e=>this.release(e,true));
       svg.addEventListener('lostpointercapture',e=>this.release(e,false));
     });
+    this.result=document.createElement('dialog');
+    this.result.className='craft-result';
+    this.result.setAttribute('aria-labelledby','result-title');
+    this.result.setAttribute('aria-describedby','result-description');
+    this.result.innerHTML=`<div class="result-content"><div class="result-kicker"></div><h2 id="result-title"></h2><p id="result-description"></p><div class="result-actions"><button data-continue autofocus></button><button data-stay>留在本步</button></div></div>`;
+    section.after(this.result);
+    this.result.querySelector('[data-stay]').onclick=()=>this.result.close();
+    this.result.querySelector('[data-continue]').onclick=()=>{
+      const i=this.resultStep;
+      this.result.close();
+      this.advance(i);
+    };
     this.refreshDesign();
     new ResizeObserver(()=>this.alignPaperGuide()).observe(this.panels[0]);
     this.panels.forEach((_,i)=>this.render(i));
@@ -88,13 +133,16 @@ export class WorkshopScene {
   }
   alignPaperGuide(){
     const board=this.panels[0];
+    if(!board.getClientRects().length)return;
     const guide=board.querySelector('.paper-guide'), mark=board.querySelector('.measure');
     // Carry the bend annotation to the next sheet's inlet in board coordinates.
     const end=new DOMPoint(61,18).matrixTransform(mark.getScreenCTM()).matrixTransform(guide.getScreenCTM().inverse());
     guide.firstElementChild.setAttribute('d',`M${end.x} ${end.y} H1104 V769`);
   }
   render(i){
-    const el=this.panels[i], q=sel=>el.querySelector(sel);
+    const el=this.panels[i];
+    if(el.closest('[hidden]'))return;
+    const q=sel=>el.querySelector(sel);
     let caption='';
     if(i===0){
       const path=q('.tracing');
@@ -110,6 +158,7 @@ export class WorkshopScene {
     }else if(i===1){
       const x=this.torchX??790-420*state.heat;
       q('.torch').setAttribute('transform',`translate(${x} ${this.torchY??192})`);
+      el.style.setProperty('--heat',state.heat);
       q('.heat-zone').style.strokeDasharray=state.heat+' 2';
       q('.heat-zone').style.opacity=Number(state.heat>0);
       q('.heated').setAttribute('cx',x);
@@ -155,46 +204,75 @@ export class WorkshopScene {
       btn.hidden=next<0;btn.textContent=next<0?'':'辅助安装'+labels[next];
       caption=installed.length===3?'三件已就位 · 去街头点亮整块招牌。':`已装 ${installed.length} / 3 · 可将${labels[next]}拖向对应的虚线。`;
     }
-    const done=[state.trace===1,state.heat===1,state.bend===1,state.seal===3,state.tested,state.modules.length===3][i];
+    const done=craftCompletion(state)[i];
     el.classList.toggle('step-done',done);
     const redo=q('[data-action="redo"]');
     if(redo)redo.hidden=![state.trace,state.heat,state.bend,0,0,state.modules.length][i];
     const assist=q('[data-action="assist"]');
     if(assist)assist.hidden=done;
-    q('[data-action="next"]').textContent=done?(i===5?'前往街道 →':'下一道工序 →'):'跳过本步 →';
+    const next=q('[data-action="next"]');
+    next.hidden=!done;
+    next.textContent=i===5?'去街头点亮 →':'下一道工序 →';
     if(q('.feedback').textContent!==caption)q('.feedback').textContent=caption;
   }
+  showResult(i){
+    clearTimeout(this.resultTimer);
+    this.resultTimer=setTimeout(()=>{
+      const el=this.panels[i], bounds=el.getBoundingClientRect();
+      if(el.hidden || !craftCompletion(state)[i] || bounds.bottom<=0 || bounds.top>=innerHeight || document.querySelector('dialog[open]'))return;
+      this.resultStep=i;
+      this.result.querySelector('.result-kicker').textContent='工序 0'+(i+1)+'　／　恭喜完成';
+      this.result.querySelector('h2').textContent=results[i][0];
+      this.result.querySelector('p').textContent=results[i][1];
+      this.result.querySelector('[data-continue]').textContent=i===5?'去街头点亮 →':'继续 · '+boards[i+1][0]+' →';
+      this.result.showModal();
+    },i===4?850:180);
+  }
+  advance(i){
+    if(!craftCompletion(state)[i] || i>state.craftIndex)return;
+    clearTimeout(this.resultTimer);
+    state.craftIndex=Math.max(state.craftIndex,i+1);
+    save();
+    this.section.dispatchEvent(new Event('craft-access'));
+    const target=i===5?'lighting':'craft-'+(i+2);
+    this.section.dispatchEvent(new CustomEvent('craft-next',{detail:target}));
+  }
   action(i,action){
-    if(action==='next'){
-      const target=i===5?'lighting':'craft-'+(i+2);
-      document.getElementById(target).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-      return;
-    }
+    if(i>state.craftIndex || !state.enteredWorkshop)return;
+    if(action==='next')return this.advance(i);
+    const wasDone=craftCompletion(state)[i];
     if(action==='redo'){
       if(i===5)state.modules=[];
       else state[['trace','heat','bend'][i]]=0;
       if(i===1)this.torchX=this.torchY=undefined;
     }
     if(action==='assist'){
-      state[['trace','heat','bend'][i]]=1;
-      if(i===1){this.torchX=370;this.torchY=192;}
+      const key=['trace','heat','bend'][i];
+      state[key]=Math.min(1,state[key]+.25);
+      if(i===1){this.torchX=790-420*state.heat;this.torchY=192;}
     }
     if(action==='gas')state.seal=(state.seal+1)%4;
     if(action==='power'){state.tested=!state.tested;this.audio.cue('power');}
     if(action==='install')return this.install(labels.findIndex((_,j)=>!state.modules.includes(j)));
+    const done=craftCompletion(state)[i];
+    if(wasDone && !done){
+      state.craftIndex=Math.min(state.craftIndex,i);
+      this.section.dispatchEvent(new Event('craft-access'));
+    }
     this.render(i);save();
+    if(!wasDone && done)this.showResult(i);
   }
   install(j){
     if(j<0||state.modules.includes(j))return;
     state.modules.push(j);this.render(5);save();this.audio.cue('glass');
-
+    if(state.modules.length===3)this.showResult(5);
   }
   point(e,svg){
     return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
   }
   start(e,i){
     const grip=e.target.closest('.grab');
-    if(!grip||this.drag||e.button!==0)return;
+    if(!grip||this.drag||e.button!==0||!state.enteredWorkshop||i>state.craftIndex)return;
     if([state.trace,state.heat,state.bend][i]===1)return;
     const svg=e.currentTarget;
     this.drag={id:e.pointerId,i,svg,grip,start:this.point(e,i===5?svg.querySelector('.assembly'):svg)};
@@ -242,6 +320,7 @@ export class WorkshopScene {
       if(drop && Math.hypot(x-target[0]+delta*(box.x+box.width/2),y-target[1]+delta*(box.y+box.height/2))<80)this.install(j);
       else this.render(5);
     }
+    if(drag.i<3 && craftCompletion(state)[drag.i])this.showResult(drag.i);
     save();
   }
 }

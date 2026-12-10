@@ -5,6 +5,7 @@ import { bull, icon } from './art.js';
 import { chapters } from './content.js';
 import { dialogMarkup, shell } from './scenes.js';
 import { clamp, ramp, save, state } from './state.js';
+import {paintWorkshopLight} from './workshop-light.js';
 import { WorkshopScene } from './workshop.js';
 
 
@@ -15,14 +16,22 @@ byId('origin').addEventListener('design-finished',event => {
     state.trace=state.heat=state.bend=state.seal=0;
     state.tested=state.lit=false;
     state.modules=[];
+    state.craftIndex=0;
     workshop.torchX=workshop.torchY=undefined;
   }
   state.legs=event.detail.legs;
   state.design=true;
+  state.enteredWorkshop=false;
   save();
   workshop.refreshDesign();
   workshop.panels.forEach((_,i)=>workshop.render(i));
   renderLighting();
+  syncAccess();
+});
+byId('origin').addEventListener('design-edit',()=>{
+  state.design=false;
+  state.enteredWorkshop=false;
+  save();syncAccess();
 });
 startFirstActCamera();
 startPrologueCamera();
@@ -36,6 +45,10 @@ let dialogueTrigger;
 let active = -1;
 
 function go(target, instant = false) {
+  if(typeof target==='string' && byId(target)?.closest('[hidden]')){
+    target=state.enteredWorkshop?'craft-'+Math.min(6,state.craftIndex+1):'wish-study';
+    history.replaceState(null,'','#'+target);
+  }
   const element = typeof target === 'string' ? byId(target) : null;
   const top = element ? element.getBoundingClientRect().top + scrollY : target;
   const needsOffset = ['origin', 'epilogue', 'ending'].includes(target);
@@ -44,12 +57,54 @@ function go(target, instant = false) {
   window.scrollTo({ top: Math.max(0, top - (needsOffset ? barHeight : 0)), behavior: animate ? 'smooth' : 'instant' });
 }
 
-const workshop = new WorkshopScene(byId('workshop'), audio, go);
+const workshop = new WorkshopScene(byId('workshop'),audio);
+
+function syncChapterLinks(root){
+  for(const link of root.querySelectorAll('.side-nav a,.chapter-list a')){
+    const locked=byId(link.hash.slice(1))?.hidden;
+    if(locked){
+      link.setAttribute('aria-disabled','true');
+      link.title=state.enteredWorkshop?'请先完成工坊工序':'请先完成牛形设计';
+    }else{
+      link.removeAttribute('aria-disabled');
+      link.removeAttribute('title');
+    }
+  }
+}
+function syncAccess(){
+  const sectionWasHidden=workshop.section.hidden;
+  workshop.section.hidden=!state.enteredWorkshop;
+  workshop.panels.forEach((el,i)=>{
+    const opening=sectionWasHidden || el.hidden;
+    el.hidden=i>state.craftIndex;
+    if(state.enteredWorkshop && !el.hidden){
+      paintWorkshopLight(el,i);
+      if(opening)workshop.render(i);
+    }
+  });
+  const locked=!state.enteredWorkshop || state.craftIndex<6;
+  for(const id of ['lighting','city','epilogue'])byId(id).hidden=locked;
+  document.querySelector('.site-footer').hidden=locked;
+  syncChapterLinks(document);
+}
+byId('workshop').addEventListener('craft-access',syncAccess);
+byId('workshop').addEventListener('craft-next',event=>{
+  const target=event.detail;
+  history.replaceState(null,'','#'+target);
+  const section=byId(target);
+  section.querySelector('h2')?.focus({preventScroll:true});
+  section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+});
+document.querySelector('.form-next').addEventListener('click',()=>{
+  if(state.design){state.enteredWorkshop=true;save();syncAccess();}
+});
+syncAccess();
 
 
 function openDialog(key, trigger) {
   dialogueTrigger = trigger;
   dialogContent.innerHTML = dialogMarkup(key);
+  syncChapterLinks(dialogContent);
   dialogue.dataset.kind = key;
   dialogue.showModal();
   document.documentElement.classList.add('dialog-open');
@@ -68,6 +123,7 @@ document.addEventListener('click', event => {
   if (trigger) { openDialog(trigger.dataset.dialog, trigger); return; }
   const anchor = event.target.closest('a[href^="#"]');
   if (!anchor || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if(anchor.getAttribute('aria-disabled')==='true'){event.preventDefault();return;}
   const target = anchor.getAttribute('href').slice(1);
   if (!byId(target) || byId(target).classList.contains('wish-page')) return;
   event.preventDefault();
@@ -137,7 +193,6 @@ const [intro, origin, workshopSection, lighting, city] = sceneElements;
 
 const reading = document.querySelector('.reading-progress');
 let queued = false;
-let lastScroll = -1;
 const set = (element, values) => Object.entries(values).forEach(([key, value]) => {
   element.style.setProperty('--' + key, typeof value === 'number' ? value.toFixed(4) : value);
 });
@@ -148,7 +203,7 @@ function update() {
   const y = window.scrollY;
   const viewport = window.innerHeight;
   let current = 0;
-  sceneElements.forEach((section, index) => { if (y + Math.min(viewport * .36, 280) >= section.offsetTop) current = index; });
+  sceneElements.forEach((section, index) => { if (!section.hidden && y + Math.min(viewport * .36, 280) >= section.offsetTop) current = index; });
   if (current !== active) {
     active = current;
     audio.setScene(active);
@@ -160,23 +215,23 @@ function update() {
   const quick = reduced.matches;
   const readingPrologue = y + 25 < intro.offsetTop + intro.offsetHeight;
   document.body.classList.toggle('in-prologue', readingPrologue);
-  document.body.classList.toggle('in-first-act', !readingPrologue && y + 25 < workshopSection.offsetTop);
+  document.body.classList.toggle('in-first-act', !readingPrologue && (workshopSection.hidden || y + 25 < workshopSection.offsetTop));
   document.body.classList.toggle('prologue-paper', readingPrologue && byId('drawing-beat').getBoundingClientRect().top <= 25);
 
-  if (y + viewport >= lighting.offsetTop && y <= city.offsetTop + viewport) {
+  if (!lighting.hidden && y + viewport >= lighting.offsetTop && y <= city.offsetTop + viewport) {
     const progress = within(lighting, y);
     set(lighting, { camera: quick ? 0 : .85 - progress * .85, install: quick ? 1 : ramp(progress,0,.45), night: ramp(progress,.14,.7), 'light-copy': quick ? 1 : ramp(progress,0,.27) });
     lighting.classList.toggle('installation-ready', quick || progress >= .2);
   }
-  if (y + viewport >= city.offsetTop && y < city.offsetTop + city.offsetHeight + viewport) {
+  if (!city.hidden && y + viewport >= city.offsetTop && y < city.offsetTop + city.offsetHeight + viewport) {
     const progress = within(city, y);
     set(city, { camera: quick ? 0 : 1-progress, spread: quick ? 1 : progress, 'city-bright': quick ? 1 : ramp(progress,.12,.87) });
     city.dataset.beat = String(progress < .3 ? 0 : progress < .69 ? 1 : 2);
   }
-  if (y !== lastScroll) {
-    reading.style.transform = `scaleX(${clamp(y / Math.max(1, document.documentElement.scrollHeight - viewport))})`;
-    lastScroll = y;
-  }
+  const section=sceneElements[current];
+  const length=section===workshopSection?workshop.panels[0].offsetHeight*workshop.panels.length:section.offsetHeight;
+  const fraction=clamp((y-section.offsetTop)/Math.max(1,length-(current===sceneElements.length-1?viewport:0)));
+  reading.style.transform=`scaleX(${(current+fraction)/sceneElements.length})`;
 }
 
 function schedule() {
@@ -186,6 +241,7 @@ addEventListener('scroll', schedule, { passive:true });
 addEventListener('resize', schedule);
 reduced.addEventListener('change', schedule);
 update();
+addEventListener('hashchange',()=>{if(byId(location.hash.slice(1))?.closest('[hidden]'))go(location.hash.slice(1),true);});
 if (location.hash && byId(location.hash.slice(1))) {
   requestAnimationFrame(() => go(location.hash.slice(1), true));
 }
