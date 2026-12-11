@@ -6,13 +6,14 @@ import {firstAct} from '../src/first-act.js';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const read=p=>fs.readFileSync(p,'utf8');
-const asset=p=>'data:'+({png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',ttf:'font/ttf'}[p.split('.').pop()])+';base64,'+fs.readFileSync('public/assets/'+p).toString('base64');
+const asset=p=>'data:'+({webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',ttf:'font/ttf'}[p.split('.').pop()])+';base64,'+fs.readFileSync('public/assets/'+p).toString('base64');
 const css=['prologue','first-act'].map(s=>read('src/'+s+'.css')).join('\n').replace(/\.\.\/assets\/([^']+)/g,(_,p)=>asset(p));
 const page=(introScene()+firstAct()).replace(/(src|href)="\.\/assets\/([^"]+)"/g,(_,attr,p)=>attr+'="'+asset(p)+'"');
 const imports={};
 function pack(name){
   if(imports['wl/'+name])return;
   const code=read('src/'+name).replace(/from '\.\/([^']+\.js)'/g,(_,dep)=>{pack(dep);return "from 'wl/"+dep+"'"})
+    .replaceAll('./assets/workshop/glass-surface.webp',()=>asset('workshop/glass-surface.webp'))
     .replaceAll('./assets/','../dist/assets/');
   imports['wl/'+name]='data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 }
