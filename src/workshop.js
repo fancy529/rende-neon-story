@@ -1,10 +1,11 @@
+import {glass, attachGlass} from './workshop-glass.js';
 import {clamp, state, save, craftCompletion} from './state.js';
 import {cowOutline,frontLegStroke} from './prologue-art.js';
 import {legShape, signParts} from './cow-study.js';
 
 const boards = [
   ['绘制纸样','把线条变成灯管','取第一幕牛稿的前腿，放大成纸样。从笔尖起沿虚线向下，绕过牛蹄，再向上收笔。','M-4 131H1074Q1104 131 1104 161V769'],
-  ['局部加热','让玻璃软下来','按住喷灯手柄，沿管壁向左扫到第二道刻痕。看火尖经过的地方如何由冷灰变成橙红。','M1104 -1V162Q1104 192 1074 192H211Q181 192 181 222V769'],
+  ['局部加热','让玻璃软下来','按住喷灯手柄，沿管壁向左扫到第二道刻痕。看火尖经过的地方如何由青灰变成橙红。','M1104 -1V162Q1104 192 1074 192H211Q181 192 181 222V769'],
   ['弯折灯管','一根玻璃管，一双手','向下拖动玻璃管末端，让软化的转角贴合虚线纸样。','M181 -1V515Q181 545 211 545H443Q473 545 473 575V769'],
   ['封装、抽气与充气','走进灯管内部','先封接两端电极，从排气口抽走空气，再充入低压气体。','M473 -1V240Q473 270 503 270H1134Q1164 270 1164 300V769'],
   ['灯管试亮','光从哪里来？','接通电源，观察填充气体放电时，这段玻璃管怎样亮起来。','M1164 -1V418Q1164 448 1134 448H251Q221 448 221 478V769'],
@@ -18,7 +19,6 @@ const results=[
   ['这段灯管亮了','电流通过管内气体，光沿着刚才弯出的转角亮起。'],
   ['三段灯管已就位','牛形轮廓和中英文店名已装好，该去街头点亮它了。']
 ];
-const glass = (d,cls='') => `<g class="glass ${cls}"><path d="${d}" class="wall"/><path d="${d}" class="bore"/><path d="${d}" class="shine"/></g>`;
 const labels=['牛形轮廓','英文店名','中文店名'];
 const positions=[[465,180,.35],[635,560,.42],[1030,510,.42]];
 const target=[745,219,.54];
@@ -27,37 +27,57 @@ function stageArt(i) {
   switch(i){
     case 0:return `
       <g class="pattern"><path class="template"/><path class="tracing" pathLength="1"/><circle class="trace-stop" r="7"/>
-      <g class="pen"><path d="m0 0 4-15 31-37 8 7-31 38Z"/><path d="m0 0 3-9 5 4Z" fill="#37353a"/></g>
+      <g class="pen grab"><g transform="rotate(-125)"><image href="./assets/workshop/pencil.webp" x="-8.8" y="-0.6" width="18" height="122" pointer-events="visiblePainted"/></g></g>
       <g class="trace-cursor"><circle class="grip-ring" r="14"/><circle r="4" fill="#353a39"/></g>
       <path class="trace-hit grab"/><circle class="trace-grip grab" r="26" fill="transparent"/>
       <g class="measure"><path d="m0 0 17 18h44"/><text x="20" y="38">弯折位置</text></g></g>`;
     case 1:return `
       <defs>
-        <linearGradient id="torch-metal"><stop stop-color="#434558"/><stop offset=".22" stop-color="#9baec1"/><stop offset=".38" stop-color="#d3ccd2"/><stop offset=".59" stop-color="#837b94"/><stop offset=".88" stop-color="#494659"/><stop offset="1" stop-color="#bc9c92"/></linearGradient>
-        <linearGradient id="torch-grip" x2="1" y2=".35"><stop stop-color="#444559"/><stop offset=".3" stop-color="#878498"/><stop offset=".52" stop-color="#666479"/><stop offset=".92" stop-color="#3a384a"/><stop offset="1" stop-color="#a78b86"/></linearGradient>
-        <linearGradient id="torch-flame" x1=".4" y1="0" x2=".65" y2="1"><stop stop-color="#fff4b6"/><stop offset=".3" stop-color="#fdc36e"/><stop offset=".63" stop-color="#ff88b3"/><stop offset="1" stop-color="#94b9ff"/></linearGradient>
-        <radialGradient id="flame-aura"><stop stop-color="#fff29a" stop-opacity=".85"/><stop offset=".28" stop-color="#ffc67b" stop-opacity=".52"/><stop offset=".55" stop-color="#fd81ad" stop-opacity=".28"/><stop offset=".79" stop-color="#a67be5" stop-opacity=".17"/><stop offset="1" stop-color="#8888ce" stop-opacity="0"/></radialGradient>
+        <linearGradient id="torch-flame" x1="0%" y1="0%" x2="35%" y2="100%"><stop stop-color="#fff4b6"/><stop offset=".3" stop-color="#fdc36e"/><stop offset=".63" stop-color="#ff88b3"/><stop offset="1" stop-color="#94b9ff"/></linearGradient>
+        <filter id="flame-soft" x="-90%" y="-45%" width="300%" height="200%"><feGaussianBlur stdDeviation="4.5"/></filter><radialGradient id="flame-aura"><stop stop-color="#fff29a" stop-opacity=".85"/><stop offset=".28" stop-color="#ffc67b" stop-opacity=".52"/><stop offset=".55" stop-color="#fd81ad" stop-opacity=".28"/><stop offset=".79" stop-color="#a67be5" stop-opacity=".17"/><stop offset="1" stop-color="#8888ce" stop-opacity="0"/></radialGradient>
       </defs>
-      <path class="heat-zone" pathLength="1" d="M790 192H370"/>
-      <circle class="heated" r="49" cy="192" cx="765" fill="url(#heat-wash)"/>
-      <path class="tick" d="M370 170v44m420-44v44"/><path class="heat-direction" d="M628 237H547m12-10-12 10 12 10"/>
+      <defs><linearGradient id="thermal-falloff"><stop stop-color="black"/><stop class="warm-leading" offset=".2" stop-color="white"/><stop class="warm-trailing" offset=".8" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="warm-glass-reveal" maskUnits="userSpaceOnUse" x="275" y="90" width="620" height="205"><rect class="thermal-span" x="790" y="90" width="0" height="205" fill="url(#thermal-falloff)"/></mask></defs>
+      <g mask="url(#warm-glass-reveal)">${glass('M831 192H329','warm-paint','hot',215)}</g>
+      <path class="tick" d="M370 155v10m0 54v11m420-75v10m0 54v11"/><path class="heat-direction" d="M628 248H547m12-10-12 10 12 10"/>
       <g class="torch grab" transform="translate(790 192)">
-        <rect x="-61" y="-26" width="150" height="205" fill="transparent" pointer-events="all"/>
+        <rect x="-61" y="-26" width="190" height="302" fill="transparent" pointer-events="all"/>
         <g class="flame-light" pointer-events="none">
-          <ellipse class="tip-reflection" cx="-9" cy="-15" rx="111" ry="74" fill="url(#flame-aura)"/>
+          <ellipse class="tip-reflection" cx="-3" cy="0" rx="84" ry="26" fill="url(#flame-aura)"/>
           <ellipse transform="rotate(-16 8 31)" cx="8" cy="31" rx="29" ry="69" fill="url(#flame-aura)"/>
-          <path d="M-3 -5C4 17 -4 26 7 49Q12 60 20 73Q29 46 14 28Q7 21 -3 -5Z" fill="url(#torch-flame)"/>
+          <path opacity=".45" filter="url(#flame-soft)" d="M-5 -17C-9 12 -2 45 19 70C37 47 12 22 -5 -17Z" fill="url(#torch-flame)"/><path d="M-3 -5C4 17 -4 26 7 49Q12 60 20 73Q29 46 14 28Q7 21 -3 -5Z" fill="url(#torch-flame)"/>
           <path d="M8 34Q19 44 20 70Q9 54 8 34Z" fill="#e3f8ff"/>
         </g>
-        <path d="m14 68 12-5 13 34-12 5Z" fill="url(#torch-metal)" stroke="#bbacbc" stroke-width=".9"/>
-        <path d="m23 89 17-6 5 14-17 6Z" fill="url(#torch-metal)"/>
-        <path d="M25 101Q25 97 31 96l14-4q6-1 8 5l17 66q1 6-5 8l-19 5q-7 1-9-6Z" fill="url(#torch-grip)" stroke="#a49aaa" stroke-width="1.25"/>
-        <path d="m33 113 19-5m-17 11 19-5m-17 11 19-5m-17 11 19-5" stroke="#2c293b" stroke-width="2"/>
-        <path d="m40 153 4 16 18-5" fill="none" stroke="#cab6bf" opacity=".7"/>
+        <g transform="translate(20 69)"><g class="burner-body"><g transform="rotate(-15)">
+          <image href="./assets/workshop/torch.webp" x="-17.1" y="-2" width="53.5" height="200"/>
+        </g></g></g>
       </g>`;
-    case 2:return '<path class="bend-target" d="M181 -1V515Q181 545 211 545H443Q473 545 473 575V769"/>'+glass('M473 699V769','bend-join')+glass('','bend-glass')+'<circle class="bend-socket" cx="473" cy="699" r="13"/>'+'<g class="bend-end grab"><ellipse rx="82" ry="44" fill="transparent"/><circle class="grip-ring" r="16"/><circle r="7" fill="#ffe2a8"/></g>';
-    case 3:return '<defs><linearGradient id="section-glass" x2="0" y2="1"><stop stop-color="#a2a9bb" stop-opacity=".63"/><stop offset=".12" stop-color="#6c8a9b" stop-opacity=".5"/><stop offset=".33" stop-color="#313447" stop-opacity=".93"/><stop offset=".7" stop-color="#242733"/><stop offset=".9" stop-color="#827188" stop-opacity=".6"/><stop offset="1" stop-color="#b7a0a4" stop-opacity=".7"/></linearGradient></defs><g class="cutaway"><rect x="473" y="230" width="615" height="80" rx="40"/><g class="particles"></g><path class="electrodes" d="M478 270h40m-3-19v38m565-19h-40m4-19v38"/></g>';
-    case 4:return '<path class="test-glow" pathLength="1" d="'+boards[i][3]+'"/><path class="test-light" pathLength="1" d="'+boards[i][3]+'"/>';
+    case 2:return '<path class="bend-target" d="M181 -1V515Q181 545 211 545H443Q473 545 473 575V769"/>'+glass('M473 699V769','bend-join','cold',985)+glass('','bend-glass')+'<circle class="bend-socket" cx="473" cy="699" r="13"/>'+'<g class="bend-end grab"><ellipse rx="82" ry="44" fill="transparent"/><circle class="grip-ring" r="16"/><circle r="7" fill="#ffe2a8"/></g>';
+    case 3:return `<defs>
+        <linearGradient id="section-glass" x2="0%" y2="100%">
+          <stop stop-color="#8bbaba"/><stop offset=".045" stop-color="#383d54"/><stop offset=".095" stop-color="#90a8ba"/>
+          <stop offset=".15" stop-color="#a0a7b9"/><stop offset=".28" stop-color="#465365"/><stop offset=".47" stop-color="#292c3a"/>
+          <stop offset=".69" stop-color="#303246"/><stop offset=".83" stop-color="#62607a"/><stop offset=".94" stop-color="#424252"/>
+          <stop offset=".98" stop-color="#b29aa9"/><stop offset="1" stop-color="#626579"/>
+        </linearGradient>
+        <linearGradient id="electrode-metal" x2="0%" y2="100%">
+          <stop stop-color="#515269"/><stop offset=".18" stop-color="#b9c8c6"/><stop offset=".31" stop-color="#e6cdb7"/>
+          <stop offset=".44" stop-color="#78708b"/><stop offset=".77" stop-color="#403d50"/><stop offset=".94" stop-color="#b48c88"/><stop offset="1" stop-color="#665e68"/>
+        </linearGradient>
+        <g id="electrode-cup" stroke-linejoin="round">
+          <path d="M0 0h27" fill="none" stroke="#a6a9b0" stroke-width="4"/>
+          <path d="M25 -4Q30 -7 35 -12L59 -14L59 14L35 12Q30 7 25 4Z" fill="url(#electrode-metal)" stroke="#838394" stroke-width="1"/>
+          <ellipse cx="59" rx="4" ry="14" fill="#323444" stroke="#b8b3b8" stroke-width="1.3"/>
+          <path d="M34 -8L54 -10" stroke="#f1dac4" stroke-width="1"/>
+        </g>
+      </defs>
+      <g class="cutaway"><rect x="473" y="230" width="615" height="80" rx="40"/>
+        <path class="section-reflection" d="M509 240Q780 235 995 241M691 298Q886 303 1047 295"/>
+        <g class="particles"></g>
+        <g class="electrodes"><use href="#electrode-cup" transform="translate(473 270)"/><use href="#electrode-cup" transform="translate(1088 270) scale(-1 1)"/></g>
+      </g>`;
+    case 4:return `<defs><mask id="discharge-reveal" maskUnits="userSpaceOnUse" x="-280" y="-280" width="1926" height="1328">
+      <path class="test-light" pathLength="1" d="${boards[i][3]}"/></mask></defs>
+      <g class="discharge" mask="url(#discharge-reveal)">${glass(boards[i][3],'lit-paint','lit')}</g>`;
     default:return '<g class="assembly"></g>';
   }
 }
@@ -80,9 +100,7 @@ export class WorkshopScene {
     section.className='craft';
     section.innerHTML=boards.map(([label,title,body,path],i)=>`<article class="craft-board board-${i}" id="craft-${i+1}" aria-label="${label}">
       <canvas class="craft-atmos" aria-hidden="true"></canvas>
-      <svg class="craft-art" viewBox="${i===0?'556 418 285 425':'0 0 1366 768'}" preserveAspectRatio="${i===0?'xMidYMid meet':'none'}" aria-label="${label}操作区" style="--glass-edge:url(#edge-${i})">
-        <defs><linearGradient id="edge-${i}" x2="1" y2=".42" gradientUnits="objectBoundingBox"><stop stop-color="#71859e"/><stop offset=".29" stop-color="#b5b8c8"/><stop offset=".5" stop-color="#9093b4"/><stop offset=".74" stop-color="#c6aaae"/><stop offset="1" stop-color="#7a9fa4"/></linearGradient></defs>
-        ${i===1?'<defs><radialGradient id="heat-wash"><stop stop-color="#ffb26f"/><stop offset=".42" stop-color="#ff6638" stop-opacity=".7"/><stop offset="1" stop-color="#ff6638" stop-opacity="0"/></radialGradient><clipPath id="glass-heat"><rect x="205" y="186" width="865" height="12" rx="6"/></clipPath></defs>':''}
+      <svg class="craft-art" viewBox="${i===0?'556 418 285 425':'0 0 1366 768'}" preserveAspectRatio="${i===0?'xMidYMid meet':'none'}" aria-label="${label}操作区">
         ${i<1||i===2?'':glass(path,'route')}${stageArt(i)}
       </svg>${i===0?'<svg class="paper-guide" viewBox="0 0 1366 768" preserveAspectRatio="none" aria-hidden="true"><path/></svg>':''}<div class="craft-label">第二幕　／　一双手　 <b>0${i+1}</b>　${label}</div>
       <div class="craft-copy">${i===0?'<figure class="source-design"><svg viewBox="35 45 940 775" aria-label="第一幕牛形设计稿，深色实线标出前腿"><path class="source-outline"/><path class="source-leg"/></svg><figcaption>牛形设计稿 · 前腿取样</figcaption></figure>':''}<h2 tabindex="-1">${title}</h2><p>${body}</p><p class="feedback" role="status"></p><div class="craft-tools">${controls(i)}${i<3||i===5?'<button data-action="redo" hidden>重做本步</button>':''}<button data-action="next">${i===5?'前往街道':'下一道工序'} →</button></div></div></article>`).join('');
@@ -92,6 +110,7 @@ export class WorkshopScene {
         const action=e.target.closest('button')?.dataset.action;
         if(action)this.action(i,action);
       });
+      attachGlass(el);
       const svg=el.querySelector('svg');
       // On touchscreens a grip drag belongs to the tool; the rest of the sheet can scroll.
       svg.addEventListener('touchstart',e=>{
@@ -159,10 +178,12 @@ export class WorkshopScene {
       const x=this.torchX??790-420*state.heat;
       q('.torch').setAttribute('transform',`translate(${x} ${this.torchY??192})`);
       el.style.setProperty('--heat',state.heat);
-      q('.heat-zone').style.strokeDasharray=state.heat+' 2';
-      q('.heat-zone').style.opacity=Number(state.heat>0);
-      q('.heated').setAttribute('cx',x);
-      q('.heated').style.opacity=Number(state.heat>0 && Math.abs((this.torchY??192)-192)<24);
+      const span=q('.thermal-span'), swept=420*state.heat, feather=34;
+      span.setAttribute('x',790-swept-feather);
+      span.setAttribute('width',swept+feather*2);
+      span.setAttribute('opacity',Math.min(1,swept/15));
+      q('.warm-leading').setAttribute('offset',feather/(swept+feather*2));
+      q('.warm-trailing').setAttribute('offset',1-feather/(swept+feather*2));
       caption=state.heat===1?'玻璃已软化，可以弯折。':state.heat?'受热区段 '+Math.round(state.heat*100)+'% · 继续向左移动':'冷玻璃 · 从右侧喷灯开始';
     }else if(i===2){
       const angle=state.bend*Math.PI/2;
@@ -276,6 +297,10 @@ export class WorkshopScene {
     if([state.trace,state.heat,state.bend][i]===1)return;
     const svg=e.currentTarget;
     this.drag={id:e.pointerId,i,svg,grip,start:this.point(e,i===5?svg.querySelector('.assembly'):svg)};
+    if(i===0 && grip.classList.contains('pen')){
+      const line=svg.querySelector('.tracing'), tip=line.getPointAtLength(line.getTotalLength()*state.trace);
+      this.drag.pencilOffset={x:this.drag.start.x-tip.x,y:this.drag.start.y-tip.y};
+    }
     if(i===5)this.panels[i].querySelectorAll('.socket')[Number(grip.dataset.piece)].classList.add('receiving');
     if(i===1)this.drag.tip=[this.torchX??790-420*state.heat,this.torchY??192];
     e.preventDefault();
@@ -288,6 +313,7 @@ export class WorkshopScene {
     const {svg,i,grip,start}=drag,p=this.point(e,i===5?svg.querySelector('.assembly'):svg);
     if(i===0){
       const path=svg.querySelector('.tracing'),pt=this.point(e,path),len=path.getTotalLength();
+      if(drag.pencilOffset){pt.x-=drag.pencilOffset.x;pt.y-=drag.pencilOffset.y;}
       let best=state.trace,distance=19;
       for(let n=Math.floor(best*400);n<=Math.min(400,Math.ceil(state.trace*400)+85);n++){
         const sample=path.getPointAtLength(len*n/400),gap=Math.hypot(pt.x-sample.x,pt.y-sample.y);

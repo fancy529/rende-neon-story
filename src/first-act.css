@@ -107,27 +107,22 @@
 .craft-tools button:hover,.craft-tools button:focus-visible {background:#9992}
 .board-0 {background-color:#e8e6de;color:#343539;background-image:linear-gradient(#8280801a 1px,transparent 1px),linear-gradient(90deg,#8280801a 1px,transparent 1px);background-size:24px 24px}
 .board-0 .feedback {color:#535451}
-.glass,.pattern,.bend-target,.test-light,.test-glow,.heat-zone,.tick,.electrodes {fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wall {stroke:#868e9b;stroke-width:13}.bore {stroke:#292d37;stroke-width:10}.shine {stroke:#b6bdcc;stroke-width:1.5;opacity:.75;transform:translate(-2px,-2px)}
-.board-0 .route {opacity:.53}.board-0 .wall {stroke:#9c9fa0}.board-0 .bore {stroke:#dcddda}
+.glass,.pattern,.bend-target,.test-light,.tick,.electrodes {fill:none;stroke-linecap:round;stroke-linejoin:round}
 .template,.bend-target,.socket {stroke:#94949a;stroke-dasharray:6 8;stroke-width:2;fill:none}
 .tracing {stroke:#38383e;stroke-width:4}
 .trace-hit {stroke:transparent;stroke-width:80;pointer-events:stroke}
 .grab {touch-action:none;cursor:grab}.grab:active {cursor:grabbing}
-.pen {stroke:#474243;stroke-width:2;fill:#9e9284;pointer-events:none}
 .measure {stroke:#777674;stroke-width:1.5;fill:none;pointer-events:none}
 .measure text {font-size:24px;fill:#535357;stroke:none}
 .tick {stroke:#918981;stroke-width:1.4}
-.heated {clip-path:url(#glass-heat);pointer-events:none}
 .torch {cursor:move}.bend-target {stroke:#b0afb5;stroke-width:2}
 .cutaway rect {stroke:#9ba9b8;stroke-width:2;fill:#262b33}
 .electrodes {stroke:#b5a192;stroke-width:6;transition:opacity .4s}
 .particles circle {animation:fill-gas .55s ease-out both}
 @keyframes fill-gas {from{opacity:0;transform:translateX(12px)}}
-.test-light,.test-glow {stroke:#ff945e;stroke-width:7;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease-in-out}
-.test-glow {stroke-width:23;filter:blur(10px);opacity:.52}
+.test-light {stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease-in-out}
 .board-4::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 28% at 65% 57%,#d3522842,transparent);opacity:0;transition:opacity .8s}
-.powered::before {opacity:1}.powered :is(.test-light,.test-glow){stroke-dashoffset:0}
+.powered::before {opacity:1}.powered .test-light{stroke-dashoffset:0}
 .backplate {fill:#24272c;stroke:#676974;stroke-width:1.5}
 .assembly :is(.piece,.mounted,.socket) {fill:none;stroke:#b6b9bb;stroke-width:4;stroke-linejoin:round}
 .assembly .socket {stroke:#72747b;stroke-width:3}
@@ -142,7 +137,7 @@
  .board-5 .assembly {transform:translate(-460px,-180px) scale(1.2)}
  .leg-comparison{inset-inline:3%;gap:5vw}.leg-comparison figure{width:42%}
 }
-@media(prefers-reduced-motion:reduce){.leg-comparison figure,.particles circle{animation:none}.test-glow,.test-light,.board-4::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.leg-comparison figure,.particles circle{animation:none}.test-light,.board-4::before{transition:none}}
 .finished-sign {width:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .finished-sign .sign-part {stroke:#777780;stroke-width:5;transition:stroke .35s,filter .65s}
 .energized .finished-sign .sign-part {stroke:#fff3dd;filter:drop-shadow(0 0 4px #ffdcbe)}
@@ -174,7 +169,6 @@
 .craft-copy .feedback {min-height:1.7em;font-variant-numeric:tabular-nums}
 .craft-board.step-done .feedback {color:#b8dcc9}
 .board-0.step-done .feedback {color:#315b45}
-.heat-zone {stroke:#ff8152;stroke-width:11;filter:drop-shadow(0 0 5px #fc622d);pointer-events:none}
 .board-1 .tick {stroke:#e4caa9;stroke-width:2.5}
 .torch .grip-ring {pointer-events:none}
 .bend-socket {fill:#292a31;stroke:#e9ca93;stroke-width:2;stroke-dasharray:4 4}
@@ -227,14 +221,9 @@
 .board-0 {background-color:#e8e7df;background-image:linear-gradient(#85818414 1px,transparent 1px),linear-gradient(90deg,#85818414 1px,transparent 1px),radial-gradient(ellipse at 85% 76%,#c9d0da,transparent 52%),linear-gradient(153deg,#f2efe3,#e9e8e1 48%,#dedce4);background-size:24px 24px,24px 24px,100% 100%,100% 100%}
 .board-1 {--tint-x:48%;--tint-y:28%}.board-2{--tint-x:21%;--tint-y:72%}.board-3{--tint-x:69%;--tint-y:34%}
 .board-4{--tint-x:65%;--tint-y:64%}.board-5{--tint-x:83%;--tint-y:78%}
-.craft-art .glass .wall {stroke:var(--glass-edge);stroke-opacity:.85}
-.craft-art .glass .bore {stroke:#272733;stroke-opacity:.87}
-.craft-art .glass .shine {stroke:#f4edff;stroke-width:1.15;opacity:.85}
 .tip-reflection {opacity:calc(.62 + var(--heat,0)*.38)}
 .board-1.step-done .flame-light {opacity:.24}
-.board-1 .heat-zone {stroke:#ffb36f;filter:drop-shadow(0 0 4px #ff8a4d) drop-shadow(0 0 14px #f06798)}
 .board-4::before {background:radial-gradient(ellipse 35% 13% at 63% 59%,#ffda816b,#f59b8747 33%,#b673b42b 68%,transparent),radial-gradient(ellipse 53% 17% at 66% 66%,#b48cc247,transparent)}
-.board-4 .test-light {stroke:#ffdfa6}.board-4 .test-glow {stroke:#ff987b}
 .board-5 .backplate {fill:#24232fbb;stroke:#9690ab}
 .craft-tools [data-action=next],.result-actions [data-continue] {background:#f5dda5;color:#2c2934;border:1px solid #ffebc2}
 .board-0 .craft-tools [data-action=next]{background:#383641;color:#f6eedb}
@@ -260,3 +249,31 @@ html:has(.craft-result[open]){overflow:hidden}
 }
 
 .cutaway rect {fill:url(#section-glass)}
+
+/* The painted glass carries its own reflections and spray at the silhouette. */
+.craft-board .craft-atmos {opacity:.39}
+.craft-art .glass {pointer-events:none}
+.craft-art .glass .wall {stroke:#8894a9;stroke-width:46}
+.craft-art .glass .bore {stroke:#3e4354;stroke-width:40}
+.craft-art .glass .shine {stroke:#c4cdd6;stroke-width:2;transform:translate(-9px,-12px)}
+.craft-art .glass.painted > path {visibility:hidden}
+.craft-art .paint canvas {display:block;width:100%;height:100%}
+.craft-art .pen {pointer-events:auto;stroke:none}
+.board-4 .test-light {
+  fill:none;stroke:white;filter:none;stroke-linecap:butt;stroke-width:680;pointer-events:none
+}
+.craft-art .warm-paint .wall {stroke:#e9785e}
+.craft-art .warm-paint .bore {stroke:#ffad64}
+.craft-art .lit-paint .wall {stroke:#ebaece}
+.craft-art .lit-paint .bore {stroke:#ffde8c}
+.discharge {visibility:hidden}
+.powered .discharge {visibility:visible}
+.board-1 .heat-direction {opacity:.75}
+.board-4.powered::before {opacity:.43}
+.cutaway .section-reflection {fill:none;stroke:#c0c8d7;stroke-width:1.4;opacity:.6}
+.board-5 .assembly :is(.mounted,.piece) {stroke:#a9b4c1;stroke-width:5;stroke-linecap:round}
+@media(max-width:680px) {
+  .burner-body {transform:scale(2.6,.81)}
+  .board-1 .craft-copy {left:20%;width:76%}
+  .board-4 .craft-copy {left:7%;width:70%;background:none}
+}
