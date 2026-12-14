@@ -46,7 +46,8 @@ byId('origin').addEventListener('design-edit',()=>{
 const resetDrawing = startFirstActCamera();
 startPrologueCamera();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const audio = new AudioController();
+const song=byId('song');
+const audio = new AudioController(song);
 const sceneElements = chapters.map(([id]) => byId(id));
 const navItems = [...document.querySelectorAll('.side-nav a')];
 const dialogue = byId('story-dialog');
@@ -147,10 +148,43 @@ document.addEventListener('click', event => {
   }
 });
 
-byId('sound').addEventListener('click', async () => {
-  const enabled = await audio.toggle();
-  byId('sound').setAttribute('aria-pressed', String(enabled));
-  byId('sound').innerHTML = icon(enabled ? 'sound' : 'mute') + `<span>声音${enabled ? '开启' : '关闭'}</span>`;
+const sound=byId('sound'), trackMenu=byId('track-menu'), dock=byId('music-dock');
+const songStatus=dock.querySelector('.song-status');
+function showTrackControls(open){
+  dock.hidden=!open;
+  trackMenu.setAttribute('aria-expanded',String(open));
+}
+function updateSound(){
+  sound.setAttribute('aria-pressed',String(audio.enabled));
+  const label=!audio.enabled?'声音关闭':song.paused?'仅音效':'声音开启';
+  sound.innerHTML=icon(audio.enabled?'sound':'mute')+`<span>${label}</span>`;
+  dock.querySelector('.music-stop').textContent=song.paused?'播放音乐':'只留音效';
+  trackMenu.hidden=!audio.enabled;
+  if(!audio.enabled)showTrackControls(false);
+}
+sound.addEventListener('click',()=>{
+  audio.toggle();
+  updateSound();
+});
+trackMenu.addEventListener('click',()=>showTrackControls(dock.hidden));
+dock.querySelector('.music-stop').addEventListener('click',()=>{
+  if(song.paused)audio.playSong();
+  else song.pause();
+});
+song.addEventListener('play',updateSound);
+song.addEventListener('playing',()=>{songStatus.hidden=true});
+song.addEventListener('pause',updateSound);
+song.addEventListener('playback-error',()=>{
+  updateSound();
+  songStatus.hidden=false;
+  songStatus.textContent='歌曲未能播放，可重试。场景音效已开启。';
+  showTrackControls(true);
+});
+document.addEventListener('pointerdown',event=>{
+  if(!dock.hidden&&!event.target.closest('.music-dock,.sound-switch'))showTrackControls(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!dock.hidden){showTrackControls(false);trackMenu.focus()}
 });
 
 function renderLighting() {
@@ -210,7 +244,7 @@ function update() {
   const readingPrologue = y + 25 < intro.offsetTop + intro.offsetHeight;
   document.body.classList.toggle('in-prologue', readingPrologue);
   document.body.classList.toggle('in-first-act', !readingPrologue && (workshopSection.hidden || y + 25 < workshopSection.offsetTop));
-  document.body.classList.toggle('prologue-paper', readingPrologue && byId('drawing-beat').getBoundingClientRect().top <= 25);
+  if(!intro.querySelector('.has-camera'))document.body.classList.toggle('prologue-paper', readingPrologue && byId('drawing-beat').getBoundingClientRect().top<=25);
 
   if (!lighting.hidden && y + viewport >= lighting.offsetTop && y <= city.offsetTop + viewport) {
     const progress = within(lighting, y);

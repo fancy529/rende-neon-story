@@ -12,9 +12,17 @@ export function shell() {
     <a class="skip-link" href="#origin">跳至第一幕</a>
     <header class="masthead">
       <a href="#prologue" class="mast-brand"><span>认得</span><small>一块霓虹招牌的诞生与城市记忆</small></a>
-      <div class="mast-actions"><button id="sound" title="开关《Hong Kong》、场景音效和触感" type="button" aria-pressed="false">${icon('mute')}<span>声音关闭</span></button><button data-dialog="chapters" type="button">${icon('list')}<span>章节</span></button></div>
+      <div class="mast-actions"><div class="sound-switch"><button id="sound" title="开关《Hong Kong》、场景音效和触感" type="button" aria-pressed="false">${icon('mute')}<span>声音关闭</span></button>
+        <button id="track-menu" type="button" aria-label="歌曲播放控制" aria-controls="music-dock" aria-expanded="false" hidden>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="m5 8 5 5 5-5"/></svg>
+        </button></div><button data-dialog="chapters" type="button">${icon('list')}<span>章节</span></button></div>
       <div class="reading-progress" aria-hidden="true"></div>
     </header>
+    <aside id="music-dock" class="music-dock" hidden aria-label="歌曲播放控制">
+      <div><span lang="en">Hong Kong · The Weeknd</span><button type="button" class="music-stop">只留音效</button></div>
+      <audio id="song" preload="none" controls loop aria-label="Hong Kong"></audio>
+      <p class="song-status" role="status" hidden></p>
+    </aside>
     <nav class="side-nav" aria-label="叙事章节">${chapters.map(([id, label, title], index) => `<a href="#${id}" aria-label="${label}：${title}" ${index === 0 ? 'aria-current="location"' : ''}><span>${label} / ${title}</span><i></i></a>`).join('')}</nav>
     <main>
       ${introScene()}
@@ -51,7 +59,7 @@ export function introScene() {
     `<div class="lp-illustration"><img src="./assets/backgrounds/prologue-harbour.png" fetchpriority="high" alt="隔海望向维港，夜空下的楼群映出金黄和粉紫色倒影"></div><div class="lp-cover"><div class="lp-date">一块霓虹招牌的诞生与城市记忆</div><h1>认得</h1></div>`,
     `<div class="lp-illustration"><img src="./assets/backgrounds/prologue-night-street.png" alt="视角进入香港街头，金玫瑰和瑞興招牌悬在车流上方"><div class="lp-passing" aria-hidden="true">${passingSigns()}</div></div><div class="lp-caption lp-caption-street"><span>1980年代 · 中国香港</span><h2>满街霓虹，你认得哪一块？</h2><p>夜幕降临，街道上的招牌接连亮起。<br>在数不清的灯光里，有一头特别的牛。</p></div>`,
     `<div class="lp-object-field" aria-hidden="true"></div><div class="lp-sammy" role="img" aria-label="${cowDescription}">${sammysPrologueMark()}</div><div class="lp-object-index" aria-hidden="true"><span>西營盤</span><b>1978<sup>約</sup></b><small>QUEEN'S ROAD WEST</small></div><div class="lp-caption lp-caption-cow"><h2>每一块招牌，都有它诞生的故事。</h2></div>`,
-    `<div class="lp-paper" aria-hidden="true"><img class="lp-desk-art" src="./assets/backgrounds/prologue-drafting-table.jpg" alt=""><div class="lp-measure"></div></div><div class="lp-sammy" role="img" aria-label="森美招牌的轮廓研究图">${sammysPrologueMark(true)}</div><div class="lp-caption lp-caption-paper"><span>约1978年 · 香港西营盘 · 森美餐厅</span><h2>让人一眼认出</h2><p>森美餐厅老板叶联画下一头安格斯牛，<br>希望路人一眼就知道，这里是一家供应牛扒的餐厅。</p></div>`,
+    `<div class="lp-paper" aria-hidden="true"></div><div class="lp-sammy" role="img" aria-label="森美招牌的轮廓研究图">${sammysPrologueMark(true)}</div><div class="lp-caption lp-caption-paper"><span>约1978年 · 香港西营盘 · 森美餐厅</span><h2>让人一眼认出</h2><p>森美餐厅老板叶联画下一头安格斯牛，<br>希望路人一眼就知道，这里是一家供应牛扒的餐厅。</p></div>`,
   ];
   const shots = prologueShots.map(([id, name, english], index) => `<section class="lp-shot lp-shot-${index+1}" ${index ? `id="${id}"` : ''} aria-label="${name}">
       <div class="lp-folio"><span>${index===0 ? name : (index===3 ? '第一幕' : '序幕')+' / '+name}</span><span>${english}</span></div>
@@ -65,7 +73,7 @@ export function introScene() {
 export function dialogMarkup(key) {
   if(/^demo-[0-5]$/.test(key))return workshopDemo(Number(key.at(-1)));
   if (key === 'chapters') return `<span class="technical-label">STORY INDEX</span><h2 id="dialog-title">章节</h2><ol class="chapter-list">${chapters.map(([id, label, title], index) => `<li><a href="#${id}"><b>${String(index + 1).padStart(2, '0')}</b><span>${label} · ${title}</span></a></li>`).join('')}</ol>`;
-  if (key === 'sources') return `<span class="technical-label">SOURCES & CREDITS</span><h2 id="dialog-title">资料与版权</h2><p>历史信息以馆藏、导赏和档案为据。M+ 馆藏招牌：森美餐厅捐赠，2013，© 森美餐厅有限公司。本站并未转载馆藏照片或音频。</p><p>街景与车窗画面为依据口述绘制的情境插画，牛形为数字复原。纸样和灯管工序为互动示意。</p><p>音乐选自 The Weeknd《<a href="https://music.apple.com/cn/album/6829122413?i=6829122414" target="_blank" rel="noopener noreferrer">Hong Kong</a>》，由 Apple Music 播放器提供。工坊与车窗音效由网页合成。</p><ul class="source-list">${Object.keys(sources).map(source => `<li>${link(source)}</li>`).join('')}</ul>`;
+  if (key === 'sources') return `<span class="technical-label">SOURCES & CREDITS</span><h2 id="dialog-title">资料与版权</h2><p>历史信息以馆藏、导赏和档案为据。M+ 馆藏招牌：森美餐厅捐赠，2013，© 森美餐厅有限公司。本站并未转载馆藏照片或音频。</p><p>街景与车窗画面为依据口述绘制的情境插画，牛形为数字复原。纸样和灯管工序为互动示意。</p><p>音乐选自 The Weeknd《<a href="https://music.apple.com/cn/album/6829122413?i=6829122414" target="_blank" rel="noopener noreferrer">Hong Kong</a>》。本页播放录屏节选，时长约 3 分 31 秒。工坊与车窗音效由网页合成。</p><ul class="source-list">${Object.keys(sources).map(source => `<li>${link(source)}</li>`).join('')}</ul>`;
   if (key.startsWith('atlas-')) {
     const record = atlas[Number(key.split('-')[1])];
     return `<span class="technical-label">城市分镜 / ${record.kind}</span><h2 id="dialog-title">${record.name}</h2><p>${record.place} · ${record.date}</p><p>这块招牌来自独立档案，不是把不同街区的实物拼成同一条街。分镜中的字形为编辑式示意。</p><p>${link(record.source)}</p>`;

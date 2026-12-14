@@ -128,8 +128,12 @@ export class WorkshopScene {
       svg.addEventListener('pointerdown',e=>this.start(e,i));
       svg.addEventListener('pointermove',e=>this.move(e));
       svg.addEventListener('pointerup',e=>this.release(e,true));
+      svg.addEventListener('pointercancel',e=>this.release(e,false));
       svg.addEventListener('lostpointercapture',e=>this.release(e,false));
     });
+    new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)this.audio.stopTorch();
+    }).observe(this.panels[1]);
     const gas=this.panels[3];
     gas.addEventListener('keydown',e=>{
       if(!e.target.closest('.gas-grip')||this.drag||state.seal===3)return;
@@ -149,6 +153,7 @@ export class WorkshopScene {
     this.panels.forEach((_,i)=>this.render(i));
   }
   reset(){
+    this.audio.stopTorch();
     if(this.drag){
       const {svg,id}=this.drag;
       this.drag=null;
@@ -338,7 +343,10 @@ export class WorkshopScene {
       svg.querySelector('.assembly').classList.add('fitting');
       svg.querySelectorAll('.socket')[Number(grip.dataset.piece)].classList.add('receiving');
     }
-    if(i===1)this.drag.tip=[this.torchX??790-420*state.heat,this.torchY??192];
+    if(i===1){
+      this.drag.tip=[this.torchX??790-420*state.heat,this.torchY??192];
+      this.audio.startTorch();
+    }
     e.preventDefault();
     svg.setPointerCapture(e.pointerId);
     this.move(e);
@@ -360,7 +368,8 @@ export class WorkshopScene {
     }else if(i===1){
       this.torchX=clamp(drag.tip[0]+p.x-start.x,330,830);
       this.torchY=192;
-      if(Math.abs(this.torchY-192)<24)state.heat=Math.max(state.heat,clamp((790-this.torchX)/420));
+      this.audio.sweepTorch(this.torchX);
+      state.heat=Math.max(state.heat,clamp((790-this.torchX)/420));
     }else if(i===2){
       const dx=p.x-443,dy=p.y-575;
       if(Math.hypot(dx,dy)>55)state.bend=clamp((Math.atan2(dy,dx)+Math.atan2(30,124))/(Math.PI/2));
@@ -380,6 +389,7 @@ export class WorkshopScene {
   release(e,drop){
     const drag=this.drag;if(!drag||e.pointerId!==drag.id)return;
     this.drag=null;
+    if(drag.i===1)this.audio.stopTorch();
     if(drag.i===5){
       drag.svg.querySelector('.assembly').classList.remove('fitting');
       const j=Number(drag.grip.dataset.piece),[x,y]=drag.offset??positions[j];

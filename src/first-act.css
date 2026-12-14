@@ -68,12 +68,13 @@
 .in-first-act .masthead { background:transparent; border-bottom-color:transparent; }
 .masthead .mast-brand>span { font-family:var(--story-heading); font-weight:400; letter-spacing:.035em; }
 
-.wish,.wish-window {background:#e7e5dd;color:#34333a}
-.form-atmosphere {background:radial-gradient(ellipse at 62% 30%,#faf9f1aa,transparent 68%)}
+.wish,.wish-window {background:var(--drawing-sheet);color:#303343}
+.form-atmosphere {inset:0;background:none}
+.form-atmosphere::after {display:none}
 .form-scatter {display:none}
 .form-place,.form-tools span,.form-narration {color:#515056}
 .form-tools button,.form-end a,.form-end summary {color:#3b4044;border-color:#787575}
-.form-end aside {background:#f5f3ec;color:#37373a}
+.form-end aside {background:#f7f8fc;color:#353643}
 .form-field {width:min(77vw,68svh);left:50%;top:43%}
 .form-field .form-tube {stroke:#393940;stroke-width:3;stroke-dasharray:none;stroke-dashoffset:0}
 .form-field .form-detail {opacity:1;stroke-width:2}
@@ -105,7 +106,7 @@
 .craft-tools {display:flex;gap:6px 10px;flex-wrap:wrap;pointer-events:auto}
 .craft-tools button {min-height:44px;padding:5px 12px;border:1px solid #96969a70;border-radius:7px;background:transparent;color:inherit;font:400 15px/1.5 var(--story-body);cursor:pointer}
 .craft-tools button:hover,.craft-tools button:focus-visible {background:#9992}
-.board-0 {background-color:#e8e6de;color:#343539;background-image:linear-gradient(#8280801a 1px,transparent 1px),linear-gradient(90deg,#8280801a 1px,transparent 1px);background-size:24px 24px}
+.board-0 {background-color:#eef0f5;color:#343539;background-image:linear-gradient(#8280801a 1px,transparent 1px),linear-gradient(90deg,#8280801a 1px,transparent 1px);background-size:24px 24px}
 .board-0 .feedback {color:#535451}
 .glass,.pattern,.bend-target,.test-light,.tick,.electrodes {fill:none;stroke-linecap:round;stroke-linejoin:round}
 .template,.bend-target,.socket {stroke:#94949a;stroke-dasharray:6 8;stroke-width:2;fill:none}
