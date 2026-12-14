@@ -124,3 +124,17 @@
 @media(max-aspect-ratio:1/1){
  .route-view::before,.route-view::after {mask-image:linear-gradient(transparent,#000 10% 94%,transparent)}
 }
+
+.music-dock {
+  position:fixed;z-index:19;top:calc(var(--bar-height) + 8px);right:var(--gutter);
+  width:min(318px,calc(100vw - 20px));color:#fff3dd;font:14px/1.5 var(--story-body);
+  border:1px solid #fff3dc38;border-radius:13px;overflow:hidden;
+  background:linear-gradient(125deg,#353449,#1d1d2b 82%);box-shadow:0 12px 42px #07061159;
+}
+.music-dock iframe {display:block;width:100%;height:175px;border:none;border-radius:10px}
+.music-grip {user-select:none;touch-action:none;display:flex;align-items:center;justify-content:space-between;padding-left:9px}
+.music-grip span {cursor:move;font-weight:600;margin-right:auto}
+.music-dock.folded #apple-player {height:0;overflow:hidden}
+.music-dock.folded {width:min(255px,calc(100vw - 20px))}
+.music-grip button,.music-dock a {background:none;border:none;color:#f8cb9f;font:inherit;font-size:13px;padding:8px;display:block;text-align:center}
+.music-grip button {min-height:44px}

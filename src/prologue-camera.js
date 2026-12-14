@@ -9,7 +9,7 @@ const fragmentSource = `
 precision highp float;
 uniform sampler2D harbour, quay, street, signAtlas;
 // xy = centre in the reference painting, z = mounting distance, w = tile width.
-uniform vec4 signPlacements[7];
+uniform vec4 signPlacements[8];
 uniform vec2 resolution;
 uniform float progress, walk, focus;
 const vec2 focal = vec2(.82, 1.458);
@@ -59,7 +59,9 @@ vec3 streetView(vec3 eye, vec3 ray) {
   vec3 p = roomHit(eye, ray, 155., 233., vec2(-6.3, 6.8));
   vec3 color = texture2D(street, projectPoint(p, streetEye, streetHorizon)).rgb;
   // Composite the mounting planes back to front inside the very same bridge opening.
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < 8; i++) {
+    // Replace just this tile with its matching full-resolution SVG at street level.
+    if (i == 0 && progress >= 1.) continue;
     vec4 sign = signPlacements[i];
     float planeZ = streetEye.z + sign.z;
     if (planeZ <= eye.z || planeZ > p.z) continue;
@@ -267,23 +269,27 @@ export async function startPrologueCamera() {
     const paper = ease(.61,.91,q);
     if(q<.92)render(Math.min(1,harbour/.94),walk,dim,w,h);
 
-    const arrival = ease(.90,1,harbour);
-    // Keep a single silhouette registered as the glass goes dark and the
-    // construction marks resolve on the tracing sheet.
-    const turn = ease(.1,.55,q);
-    const close = ease(.16,.56,q);
-    const settle = 0;
-    const size = Math.min(width*.83,height*.79)*( .105+.895*close-.24*settle );
-    cow.style.width = size+'px';
-    cow.style.left = (66-16*turn)+'%';
-    cow.style.top = (45-4*turn+4*settle)+'%';
-    cow.style.opacity = arrival;
-    cow.style.transform = `translate(-50%,-50%) perspective(800px) rotateY(${-30*(1-turn)}deg) rotate(${-3+3*turn-2*settle}deg)`;
+    // Same camera projection as streetView, including portrait cropping.
+    // The bridge occludes the distant sign naturally until the SVG takes over.
+    const [cx,cy,depth,span]=placements;
+    const scaleX=Math.max(width,height*16/9), scaleY=scaleX*9/16;
+    const turn=ease(.03,.5,q), close=ease(.09,.56,q), settle=0;
+    const z=Math.min(walk,5);
+    const u=.522+((cx-.522)*depth-.82*.085*z)/(depth-z)-.82*.010*z;
+    const v=.79+((cy-.79)*depth)/(depth-z)+1.458*.006*z;
+    const base=scaleX*span/3.8*depth/(depth-z);
+    const size=base+(Math.min(width*.83,height*.79)-base)*close;
+    cow.style.width=size+'px';
+    cow.style.left=width*.5+scaleX*(u-.5)*(1-turn)+'px';
+    cow.style.top=height*.41+(height*.09+scaleY*(v-.5))*(1-turn)+'px';
+    cow.style.opacity=harbour>=.94?1:0;
+    cow.style.transform='translate(-50%,-50%)';
+    cow.style.setProperty('--cow-stroke',(10-4.4*close)+'px');
     const ink = ease(.67,.86,q);
     for (const part of glass) {
       const isType = part.classList.contains('lp-cow-type');
       const isBoard = part.classList.contains('lp-cow-board');
-      if (part.classList.contains('lp-cow-bracket')) part.style.opacity = 1-ease(.31,.55,q);
+      if (part.classList.contains('lp-cow-bracket')) part.style.opacity = 1-ease(.14,.37,q);
       else if (isBoard) part.style.opacity = .88*(1-ease(.61,.76,q));
       else part.style.opacity = isType ? 1-ease(.62,.77,q) : 1-ease(.73,.91,q);
     }

@@ -92,4 +92,13 @@ export function startFirstActCamera() {
   setLegs(complete?(state.legs-30)/65:0);
   if(complete)showComparison();
   draw();
+  return () => {
+    if(pointer!==null && handle.hasPointerCapture(pointer))handle.releasePointerCapture(pointer);
+    pointer=null;
+    complete=false;
+    stage=-1;
+    comparison.replaceChildren();
+    setLegs(0);
+    draw();
+  };
 }
