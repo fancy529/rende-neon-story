@@ -20,7 +20,7 @@ if (mode === 'build') {
   await cp(resolve(root, 'public'), dist, { recursive: true });
   console.log('Static site built in dist/');
 } else {
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png' };
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.m4a':'audio/mp4' };
   const flag = process.argv.indexOf('--port');
   const port = Number(flag < 0 ? process.env.PORT || 5173 : process.argv[flag + 1]);
   const directory = mode === 'preview' ? dist : root;
@@ -32,6 +32,22 @@ if (mode === 'build') {
       const base = mode === 'dev' && asset ? resolve(root, 'public') : directory;
       const file = resolve(base, '.' + (pathname === '/' ? '/index.html' : pathname));
       if (!file.startsWith(base + sep) || !(await stat(file)).isFile()) throw new Error('Not found');
+      if(extname(file)==='.m4a'){
+        // Safari requests the media header and subsequent playback ranges.
+        const data=await readFile(file);
+        const range=/^bytes=(\d+)-(\d*)$/.exec(request.headers.range||'');
+        const start=range?Number(range[1]):0,end=Math.min(data.length-1,range?.[2]?Number(range[2]):data.length-1);
+        if(start>end){
+          response.writeHead(416,{'content-range':'bytes */'+data.length});
+          response.end();
+          return;
+        }
+        const headers={'content-type':'audio/mp4','accept-ranges':'bytes','content-length':end-start+1};
+        if(range)headers['content-range']=`bytes ${start}-${end}/${data.length}`;
+        response.writeHead(range?206:200,headers);
+        response.end(data.subarray(start,end+1));
+        return;
+      }
       response.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
       response.end(await readFile(file));
     } catch {

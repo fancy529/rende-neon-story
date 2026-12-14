@@ -52,8 +52,10 @@
 #neighbours {height:125svh}
 #neighbours .night-caption,#removed .night-caption {left:50%;width:45%;bottom:7%}
 #city[data-beat="0"] .city-words p:first-child,#city[data-beat="1"] .city-words p:nth-child(2),#city[data-beat="2"] .city-words p:nth-child(3) {visibility:visible;opacity:1}
-@media(min-aspect-ratio: 2/1){
+@media(min-aspect-ratio: 19/10), (orientation:landscape) and (max-height:520px){
   .route-view {height:95svh;aspect-ratio:auto}
+  .balcony.route-view .landmark {width:min(27%,43svh);top:50%;transform:translateY(-50%);left:auto;right:56%}
+  .route-view .stop-disc {top:68%}
   .balcony:not(.route-view) {top:46%;width:100vw}
 }
 @media(max-aspect-ratio:1/1){
@@ -63,23 +65,27 @@
 .balcony img {width:100%;height:100%;display:block}
 .balcony .landmark {width:27%;left:17%;top:31.5%;opacity:var(--landmark,1)}
 #removed {height:205svh;--memory-copy:0}
-.ride {height:245svh}
+.ride {height:245svh;--sill:clamp(17%,148px,24%);--rail:clamp(25px,4vw,84px)}
 #missed {height:305svh;--memory-copy:0}
-.bus-shell {position:absolute;inset:0;background:linear-gradient(174deg,#262334,#10101a 68%,#383049 70%,#171521 73%)}
-.bus-window {position:absolute;inset:7% 3% 23%;border:9px solid #10111b;box-shadow:0 0 0 2px #76768e,0 0 0 9px #36364a,0 12px 0 2px #797691;border-radius:5vw;overflow:hidden;isolation:isolate}
+.bus-shell {position:absolute;inset:0;background:
+  radial-gradient(ellipse 60% 47% at 40% 47%,#443c5a,#171625 84%),
+  #161422}
+.bus-window {position:absolute;inset:var(--sill) var(--rail);border:9px solid #10111b;box-shadow:0 0 0 2px #76768e,0 0 0 9px #36364a,0 12px 0 2px #797691;border-radius:clamp(25px,4.3vw,82px);overflow:hidden;isolation:isolate}
 .bus-window::after,.window-glint {position:absolute;content:"";inset:0;box-shadow:inset 0 0 65px 8px #131628b0;pointer-events:none}
 .window-glint {background:linear-gradient(113deg,transparent 54%,#a6c9ff1c 55%,transparent 69%),linear-gradient(72deg,transparent 18%,#f0c1e712 19%,transparent 26%),radial-gradient(ellipse 32% 2% at 25% 8%,#fffde071,transparent)}
 .grab-pole,.hanging-loop {position:absolute;z-index:1}
-.grab-pole {left:5.2%;top:0;bottom:22%;width:clamp(12px,1.7vw,27px);background:linear-gradient(90deg,#161420,#775141 15%,#f5c37f 32%,#9b6555 48%,#423246 86%,#1f1b28);box-shadow:9px 0 22px #0f0d2333}
-.hanging-loop {right:16%;top:-4%;height:19%;width:13px;transform:rotate(6deg);background:#242131;border-left:2px solid #8f7892}
+.grab-pole {left:calc(var(--rail) + 2vw);top:0;bottom:calc(var(--sill) - 10px);width:clamp(12px,1.7vw,27px);background:linear-gradient(90deg,#161420,#775141 15%,#f5c37f 32%,#9b6555 48%,#423246 86%,#1f1b28);box-shadow:9px 0 22px #0f0d2333}
+.hanging-loop {right:16%;top:-4%;height:calc(var(--sill) + 9%);width:13px;transform:rotate(6deg);background:#242131;border-left:2px solid #8f7892}
 .hanging-loop::after {content:"";position:absolute;left:50%;top:92%;width:clamp(40px,5vw,78px);aspect-ratio:1.1;border:11px solid #383447;border-radius:50% 50% 36% 36%;box-shadow:inset 1px 2px #f9c296,0 3px #9f8393;transform:translateX(-50%)}
 .passing-blocks {position:absolute;inset:0;overflow:hidden;background:#211c36}
-.route-view {width:max(95vw,126svh);left:50%;top:auto;bottom:-4%;transform:translateX(calc(60% - 207% * var(--ride,0)))}
+.route-view {width:max(95vw,126svh);left:50%;top:50%;transform:translate(calc(60% - 207% * var(--ride,0)),-50%)}
 .route-view::before,.route-view::after {content:"";position:absolute;inset:0;background:url('../assets/backgrounds/avenue.webp') center/cover;filter:brightness(.72)}
 .route-view::before {right:95%;left:-148%;mask-image:linear-gradient(to left,transparent,black 4%)}
 .route-view::after {left:95%;right:-148%;transform:scaleX(-1);mask-image:linear-gradient(to left,transparent,black 4%)}
-.ride .night-caption {bottom:4%;width:89%}
-.ride .night-caption button {position:absolute;right:0;bottom:0}
+.ride .night-frame::after {background:linear-gradient(#201f3099,transparent 26% 72%,#090918aa)}
+.ride .night-caption {bottom:calc(var(--sill) * .5);transform:translateY(50%);width:89%}
+.ride .night-caption button {position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
+#app .ride .night-caption h2 {margin:0 0 7px}
 #ending {height:315svh;--archive:1;--first-line:0;--second-line:0;--title:0}
 #ending .night-frame {background:#101019}
 #ending .night-frame::after {display:none}
@@ -101,19 +107,33 @@
   #lighting .install-sign {top:35%;left:53%;width:min(74vw,55svh)}
   #city .avenue {background-position:29% center}
   .balcony:not(.route-view) {left:63%;top:39%;width:163vw;mask-image:linear-gradient(transparent,#000 17% 82%,transparent)}
-  .route-view {width:153vw;top:50%;bottom:auto;transform:translate(calc(60% - 207% * var(--ride,0)),-50%)}
-  .grab-pole {left:3%;bottom:32%}
+  .route-view {width:153vw;top:50%;bottom:auto;transform:translate(calc(66% - 207% * var(--ride,0)),-50%)}
+  .grab-pole {left:calc(var(--rail) + 6px)}
   .bus-window {background:linear-gradient(#222337 5%,#51506c 70%,#222536)}
   .passing-blocks {mask-image:linear-gradient(transparent,#000 16% 85%,transparent)}
   .route-view {background:#242538}
   .route-view img {mask-image:linear-gradient(transparent,#000 10% 94%,transparent)}
-  .bus-window {inset:10% 3% 33%}
-  .ride .night-caption {bottom:5%}
-  .ride .night-caption button {position:static;margin-top:10px}
+
   .museum-object .landmark {width:65vw;max-width:47svh;left:50%;top:32%}
   #ending .night-caption {width:88%;bottom:7%}
   #ending aside {margin-top:.9em;font-size:13px}
   .last-words p {font-size:clamp(13px,4vw,18px);letter-spacing:0}
+}
+@media(max-aspect-ratio:1/1),(max-width:860px),(max-height:615px) {
+  .ride {--sill:clamp(19%,144px,26%)}
+  .ride .night-caption {inset:0 var(--gutter);width:auto;transform:none;pointer-events:none;
+    display:grid;grid-template-rows:var(--sill) 1fr var(--sill);align-items:center;justify-items:center;text-align:center}
+  #app .ride .night-caption h2 {margin:var(--bar-height) 0 8px;font-size:clamp(24px,6.8vw,36px);line-height:1.2}
+  .ride .night-caption p {grid-row:3;max-width:29em;font-size:16px}
+  #ride-home .night-caption p {margin-bottom:52px}
+  .ride .night-caption button {top:auto;bottom:calc(var(--sill) * .5 - 58px);right:50%;transform:translateX(50%);white-space:nowrap}
+  .ride .night-caption button:enabled {pointer-events:auto}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .ride {--sill:26%}
+  #app .ride .night-caption h2 {font-size:22px}
+  #ride-home .night-caption p {margin:0 132px 0 0;font-size:14px;text-align:left}
+  .ride .night-caption button {right:0;bottom:calc(var(--sill) * .5);transform:translateY(50%)}
 }
 @media(prefers-reduced-motion:reduce){
   .night-frame * {transition:none!important;animation:none!important}
@@ -125,16 +145,17 @@
  .route-view::before,.route-view::after {mask-image:linear-gradient(transparent,#000 10% 94%,transparent)}
 }
 
+.sound-switch {display:flex;align-items:center}
+#track-menu {padding:6px;min-height:42px;justify-content:center}
+#track-menu[aria-expanded=true] svg {transform:rotate(180deg)}
 .music-dock {
-  position:fixed;z-index:19;top:calc(var(--bar-height) + 8px);right:var(--gutter);
-  width:min(318px,calc(100vw - 20px));color:#fff3dd;font:14px/1.5 var(--story-body);
-  border:1px solid #fff3dc38;border-radius:13px;overflow:hidden;
-  background:linear-gradient(125deg,#353449,#1d1d2b 82%);box-shadow:0 12px 42px #07061159;
+  position:fixed;z-index:21;top:calc(var(--bar-height) + 7px);right:var(--gutter);
+  width:min(334px,calc(100vw - var(--gutter) * 2));padding:8px 13px 13px;color:#fff3dd;
+  border:1px solid #fff3dc38;border-radius:13px;overflow:hidden; color-scheme:dark;
+  background:linear-gradient(125deg,#353449f5,#1d1d2bfa 82%);box-shadow:0 12px 42px #07061159;
+  font:14px/1.5 var(--story-body)
 }
-.music-dock iframe {display:block;width:100%;height:175px;border:none;border-radius:10px}
-.music-grip {user-select:none;touch-action:none;display:flex;align-items:center;justify-content:space-between;padding-left:9px}
-.music-grip span {cursor:move;font-weight:600;margin-right:auto}
-.music-dock.folded #apple-player {height:0;overflow:hidden}
-.music-dock.folded {width:min(255px,calc(100vw - 20px))}
-.music-grip button,.music-dock a {background:none;border:none;color:#f8cb9f;font:inherit;font-size:13px;padding:8px;display:block;text-align:center}
-.music-grip button {min-height:44px}
+.music-dock>div {display:flex;align-items:center;justify-content:space-between}
+.music-dock audio {display:block;width:100%;height:42px}
+.music-dock .music-stop {min-height:44px;padding-inline:4px;color:#ffcea7;background:none;border:0;font:inherit}
+.music-dock p {margin:10px 0 0}

@@ -209,7 +209,7 @@ export async function startPrologueCamera() {
     return [Number(x),Number(y),Number(depth),Number(size)*3.8*Math.max(width,height)/width];
   }));
   const cow = third.querySelector('.lp-sammy');
-  const desk = fourth.querySelector('.lp-paper');
+  const sheet = fourth.querySelector('.lp-paper');
   const neon = cow.querySelector('svg');
   const pencil = document.createElementNS(neon.namespaceURI,'g');
   pencil.setAttribute('class','lp-pencil-lines');
@@ -273,15 +273,18 @@ export async function startPrologueCamera() {
     // The bridge occludes the distant sign naturally until the SVG takes over.
     const [cx,cy,depth,span]=placements;
     const scaleX=Math.max(width,height*16/9), scaleY=scaleX*9/16;
-    const turn=ease(.03,.5,q), close=ease(.09,.56,q), settle=0;
+    const turn=ease(.03,.5,q), close=ease(.09,.56,q), settle=ease(.78,.97,q);
     const z=Math.min(walk,5);
     const u=.522+((cx-.522)*depth-.82*.085*z)/(depth-z)-.82*.010*z;
     const v=.79+((cy-.79)*depth)/(depth-z)+1.458*.006*z;
     const base=scaleX*span/3.8*depth/(depth-z);
-    const size=base+(Math.min(width*.83,height*.79)-base)*close;
+    const compact=height<=620 && width>height;
+    const closeSize=base+(Math.min(width*.83,height*.79)-base)*close;
+    const draftSize=compact?Math.min(width*.39,height*.63):Math.min(width*.76,height*.61);
+    const size=closeSize+(draftSize-closeSize)*settle;
     cow.style.width=size+'px';
-    cow.style.left=width*.5+scaleX*(u-.5)*(1-turn)+'px';
-    cow.style.top=height*.41+(height*.09+scaleY*(v-.5))*(1-turn)+'px';
+    cow.style.left=width*(.5-(compact ? .23 : 0)*settle)+scaleX*(u-.5)*(1-turn)+'px';
+    cow.style.top=height*(.41+(compact ? .08 : -.01)*settle)+(height*.09+scaleY*(v-.5))*(1-turn)+'px';
     cow.style.opacity=harbour>=.94?1:0;
     cow.style.transform='translate(-50%,-50%)';
     cow.style.setProperty('--cow-stroke',(10-4.4*close)+'px');
@@ -295,8 +298,8 @@ export async function startPrologueCamera() {
     }
     pencil.style.opacity = ease(.62,.77,q);
     pencil.style.clipPath = `inset(0 0 ${(1-ink)*100}% 0)`;
-    desk.style.opacity = paper;
-    desk.style.transform = `scale(${1+.16*(1-settle)})`;
+    sheet.style.opacity = paper;
+    document.body.classList.toggle('prologue-paper',paper>.57);
     // Paper and ink leave in the same native scroll layer.
     canvas.style.visibility = q>=.92 ? 'hidden' : '';
     const opacity = [1-ease(0,.13,harbour),
@@ -327,23 +330,24 @@ export async function startPrologueCamera() {
         track.append(marker);
       });
       pin.prepend(canvas);
-      canvas.after(desk,cow);
+      canvas.after(sheet,cow);
       neon.append(pencil);
     } else {
       canvas.remove();
       pin.style.removeProperty('mask-image');
       anchors.forEach(({shot,marker,id}) => { marker.remove(); shot.id = id; });
       third.querySelector('.lp-object-field').after(cow);
-      fourth.prepend(desk);
+      fourth.prepend(sheet);
       pencil.remove();
       for (const part of glass) part.style.removeProperty('opacity');
       cow.removeAttribute('style');
-      desk.removeAttribute('style');
+      sheet.removeAttribute('style');
       for (const shot of shots) {
         shot.style.removeProperty('opacity');
         shot.inert = false;
       }
     }
+    if(!active)document.body.classList.remove('prologue-paper');
     track.classList.toggle('has-camera',active);
     track.classList.remove('camera-pending');
     if(preserveReading)scrollBy({top:origin.getBoundingClientRect().top-previousTop,behavior:'instant'});

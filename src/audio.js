@@ -1,49 +1,3 @@
-// The external player is created only during the reader's sound-button click.
-// The workshop and bus have their own local soundscape, independent of Apple Music.
-function mountPlayer(onClose){
-  const dock=document.createElement('aside');
-  dock.className='music-dock';
-  dock.setAttribute('aria-label','Apple Music 播放器');
-  dock.innerHTML=`<div class="music-grip"><span title="按住拖动播放器">⠿　Hong Kong</span>
-      <button type="button" class="music-fold" aria-expanded="true" aria-controls="apple-player">收起</button>
-      <button type="button" class="music-stop" title="关闭播放器，保留工序和车窗音效">只留音效</button></div>
-    <div id="apple-player">
-    <iframe title="Apple Music · The Weeknd · Hong Kong (feat. 王菲季候風)" height="175"
-      allow="autoplay; encrypted-media" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-      referrerpolicy="strict-origin-when-cross-origin" src="https://embed.music.apple.com/cn/album/hong-kong-feat-%E7%8E%8B%E8%8F%B2%E5%AD%A3%E5%80%99%E9%A2%A8/6829122413?i=6829122414&amp;theme=dark"></iframe>
-    <a href="https://music.apple.com/cn/album/6829122413?i=6829122414" target="_blank" rel="noopener noreferrer">在 Apple Music 打开《Hong Kong》 ↗</a></div>`;
-  dock.querySelector('.music-stop').onclick=onClose;
-  const fold=dock.querySelector('.music-fold');
-  fold.onclick=()=>{
-    // Keep the original frame mounted so folding it doesn't restart playback.
-    const folded=dock.classList.toggle('folded');
-    fold.setAttribute('aria-expanded',String(!folded));
-    fold.textContent=folded?'展开':'收起';
-    dock.querySelector('#apple-player').inert=folded;
-    fit();
-  };
-  const grip=dock.querySelector('.music-grip');
-  let start;
-  const place=(x,y)=>{
-    dock.style.left=Math.max(0,Math.min(innerWidth-dock.offsetWidth,x))+'px';
-    dock.style.top=Math.max(0,Math.min(innerHeight-dock.offsetHeight,y))+'px';
-  };
-  grip.onpointerdown=e=>{
-    if(e.button!==0||e.target.closest('button'))return;
-    start={x:e.clientX-dock.offsetLeft,y:e.clientY-dock.offsetTop};
-    grip.setPointerCapture(e.pointerId);
-  };
-  grip.onpointermove=e=>{
-    if(start&&grip.hasPointerCapture(e.pointerId))place(e.clientX-start.x,e.clientY-start.y);
-  };
-  grip.onlostpointercapture=()=>{start=null};
-  const fit=()=>place(dock.offsetLeft,dock.offsetTop);
-  document.getElementById('app').append(dock);
-  fit();
-  addEventListener('resize',fit);
-  return ()=>{removeEventListener('resize',fit);dock.remove()};
-}
-
 export class AudioController {
   enabled=false;
   scene=0;
@@ -51,29 +5,41 @@ export class AudioController {
   lastTool=-1;
   lastPulse=-1;
 
+  constructor(song){
+    this.song=song;
+    song.volume=.34;
+    this.onHide=()=>{if(document.hidden)this.stopTorch()};
+    document.addEventListener('visibilitychange',this.onHide);
+    window.addEventListener('blur',()=>this.stopTorch());
+  }
+
+  playSong(){
+    if(!this.enabled)return;
+    // Request the file and start playback only inside the reader's gesture.
+    if(!this.song.src||this.song.error)this.song.src='./assets/audio/hong-kong.m4a';
+    this.song.play().catch(error=>{
+      if(this.enabled && error.name!=='AbortError')this.song.dispatchEvent(new Event('playback-error'));
+    });
+  }
+
   toggle(){
     this.enabled=!this.enabled;
     if(!this.enabled){
-      this.closeSong?.();
-      this.closeSong=null;
+      this.song.pause();
+      this.stopTorch();
       if(this.master)this.master.gain.setTargetAtTime(0,this.context.currentTime,.015);
       this.setBus(this.ride);
       navigator.vibrate?.(0);
       return false;
     }
-    this.closeSong=mountPlayer(()=>{
-      this.closeSong?.();
-      this.closeSong=null;
-      document.querySelector('#sound span').textContent='仅音效';
-    });
+    this.playSong();
     try {
       if(!this.master)this.setup();
       this.context.resume().catch(()=>{});
       this.master.gain.setTargetAtTime(.42,this.context.currentTime,.04);
       this.setScene(this.scene);
       this.setBus(this.ride);
-      this.tone(620,880,.1,.07);
-    }catch{ /* The song can still play on browsers without Web Audio. */ }
+    }catch{ /* Native music playback works without Web Audio. */ }
     return true;
   }
 
@@ -108,6 +74,7 @@ export class AudioController {
 
   setScene(scene){
     this.scene=scene;
+    if(scene!==2)this.stopTorch();
     if(!this.wind)return;
     const t=this.context.currentTime;
     this.wind.hz.setTargetAtTime([510,110,280,420,650,145][scene]??290,t,.5);
@@ -133,6 +100,71 @@ export class AudioController {
     if(!previous||previous.later!==later)return;
     if(previous.distance<.42&&d>=.42&&!later)this.rustle(1250,.76,.22);
     if(Math.floor(previous.distance*12)<Math.floor(d*12))this.tone(117,46,.14,.075);
+  }
+
+  // A gas torch is one sustained jet. Let its pressure build on ignition,
+  // with low turbulent combustion, midrange roar and a narrow air hiss.
+  startTorch(){
+    if(!this.enabled||!this.master||this.flame)return;
+    const c=this.context,t=c.currentTime;
+    const source=c.createBufferSource(),amp=c.createGain();
+    source.buffer=this.noise;
+    source.loop=true;
+    source.playbackRate.value=.96;
+    const band=(hz,q,amount)=>{
+      const filter=c.createBiquadFilter(),gain=c.createGain();
+      filter.type='bandpass';
+      filter.frequency.value=hz;
+      filter.Q.value=q;
+      gain.gain.value=amount;
+      source.connect(filter).connect(gain).connect(amp);
+      return filter;
+    };
+    band(192,.79,.91);
+    const jet=band(710,.84,.52);
+    band(3410,.72,.18);
+    // Irregular pressure fluctuations stay audible when the hand is still.
+    const turbulence=c.createBiquadFilter(),flutter=c.createGain();
+    turbulence.type='lowpass';
+    turbulence.frequency.value=19;
+    flutter.gain.value=5.2;
+    source.connect(turbulence).connect(flutter).connect(amp.gain);
+    amp.gain.value=.77;
+    const envelope=c.createGain();
+    envelope.gain.setValueAtTime(0,t);
+    envelope.gain.linearRampToValueAtTime(1.08,t+.058);
+    envelope.gain.setTargetAtTime(.72,t+.062,.10);
+    amp.connect(envelope).connect(this.master);
+    source.onended=()=>{amp.disconnect();flutter.disconnect();envelope.disconnect()};
+    source.start(t,Math.random()*2);
+    this.flame={source,envelope,jet,last:t};
+    this.rustle(380,.24,.38);
+    this.rustle(3100,.065,.27);
+  }
+
+  sweepTorch(x){
+    if(!this.flame)return;
+    const flame=this.flame,t=this.context.currentTime;
+    const speed=Math.min(1,Math.abs(x-(flame.x??x))/Math.max(.015,t-flame.last)/680);
+    flame.last=t;
+    flame.x=x;
+    const heat=Math.max(0,Math.min(1,(790-x)/420));
+    flame.jet.frequency.setTargetAtTime(610+170*heat+245*speed,t,.065);
+    flame.source.playbackRate.setTargetAtTime(.92+.13*heat+.09*speed,t,.08);
+  }
+
+  stopTorch(){
+    if(!this.flame)return;
+    const {source,envelope}=this.flame;
+    const t=this.context.currentTime;
+    const gain=envelope.gain;
+    const current=gain.value;
+    gain.cancelScheduledValues(t);
+    gain.setValueAtTime(current,t);
+    gain.setTargetAtTime(0,t,.052);
+    source.playbackRate.setTargetAtTime(.52,t,.073);
+    source.stop(t+.33);
+    this.flame=null;
   }
 
   // Short envelopes keep repeated strokes and individual tool sounds separate.
@@ -168,7 +200,6 @@ export class AudioController {
       this.lastPulse=t;
     }
     if(kind==='pencil')this.rustle(2900+Math.random()*950,.13,.16);
-    if(kind==='torch'){this.rustle(790,.34,.29);this.rustle(3500,.24,.055)}
     if(kind==='bend')this.tone(680-progress*270,640-progress*270,.25,.041);
     if(kind==='seal')this.rustle(930,.18,.18);
     if(kind==='pump')this.rustle(900-progress*570,.32,.32);
@@ -182,7 +213,7 @@ export class AudioController {
       case 'bell':this.tone(938,938,.68,.21);this.tone(784,784,1,.21,.19);break;
       case 'power':this.rustle(1280,.09,.43);this.tone(123,61,.81,.19,.04);break;
       case 'paper':this.rustle(1800,.3,.16);break;
-      case 'heated':this.rustle(510,.6,.42);break;
+      case 'heated':break; // The torch release already supplies the sound.
       case 'seal':this.tone(550,210,.17,.22);this.rustle(1510,.1,.27);break;
       case 'vacuum':this.tone(225,74,.32,.22);this.rustle(530,.25,.33);break;
       case 'fill':this.rustle(3400,.63,.17);this.tone(410,320,.09,.13,.15);break;
