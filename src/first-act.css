@@ -201,9 +201,9 @@
 .step-done .trace-hit {pointer-events:none}
 .board-0.step-done .craft-art {touch-action:pan-y}
 
-/* The following sheets join the document only when the reader confirms the result. */
+/* Reveal the next sheet only after the operation is complete. */
 .wish {height:390svh}
-.form-tools [data-finish],.form-end .form-next,.result-actions [data-continue],
+.form-tools [data-finish],.form-end .form-next,
 .craft-tools [data-action=next] {
   display:inline-flex;align-items:center;justify-content:center;gap:.7em;min-height:48px;
   padding:9px 23px;border:1px solid #45414a;border-radius:6px;color:#fff7e7;
@@ -225,23 +225,8 @@
 .board-1.step-done .flame-light {opacity:.24}
 .board-4::before {background:radial-gradient(ellipse 35% 13% at 63% 59%,#ffda816b,#f59b8747 33%,#b673b42b 68%,transparent),radial-gradient(ellipse 53% 17% at 66% 66%,#b48cc247,transparent)}
 .board-5 .backplate {fill:#24232fbb;stroke:#9690ab}
-.craft-tools [data-action=next],.result-actions [data-continue] {background:#f5dda5;color:#2c2934;border:1px solid #ffebc2}
+.craft-tools [data-action=next] {background:#f5dda5;color:#2c2934;border:1px solid #ffebc2}
 .board-0 .craft-tools [data-action=next]{background:#383641;color:#f6eedb}
-.craft-result {position:fixed;inset:0;margin:auto;width:min(430px,calc(100vw - 40px));height:fit-content;max-height:80svh;
-  padding:0;border:1px solid #b5abc78c;border-radius:14px;box-shadow:0 20px 80px #06050a70;color:#f7f1e9;
-  background:radial-gradient(ellipse at 100% 115%,#65516b,transparent 61%),linear-gradient(135deg,#262630fa,#1d1d28fa);overflow:auto}
-.craft-result[open] {animation:craft-result-in .27s ease-out}
-.craft-result::backdrop {background:#16131c61}
-.result-content {padding:clamp(24px,4vw,38px)}
-.result-kicker {font:500 14px/1.7 var(--story-body);color:#f1d79c;letter-spacing:.055em}
-#app .craft-result h2 {font:400 28px/1.45 var(--story-heading);margin:.55em 0 .3em;color:inherit}
-.craft-result p {font:400 18px/1.7 var(--story-body);margin:0 0 1.4em;color:#e1dce4}
-.result-actions {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.result-actions [data-stay] {background:none;border:0;color:#d2cdd7;font:400 15px/1.7 var(--story-body);cursor:pointer;min-height:44px}
-.result-actions button {cursor:pointer}
-html:has(.craft-result[open]){overflow:hidden}
-@keyframes craft-result-in {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.craft-result[open]{animation:none}}
 @media(max-width:680px){
   .craft-copy,.board-0 .craft-copy,.board-1 .craft-copy,.board-3 .craft-copy,.board-5 .craft-copy {background:none}
   .board-5 .assembly {transform:translate(-435px,-155px) scale(1.03)}
@@ -276,4 +261,75 @@ html:has(.craft-result[open]){overflow:hidden}
   .burner-body {transform:scale(2.6,.81)}
   .board-1 .craft-copy {left:20%;width:76%}
   .board-4 .craft-copy {left:7%;width:70%;background:none}
+}
+
+/* A short confirmation lives in the caption, in the reader's current view. */
+.step-done .feedback {display:flex;align-items:center;gap:.65em;font-weight:600;animation:ink-in .52s ease-out both}
+.step-done .feedback::before {content:"";width:9px;height:9px;border-radius:50%;background:currentColor;animation:signal-ring .9s ease-out both}
+@keyframes signal-ring {from{box-shadow:0 0 0 1px currentColor}to{box-shadow:0 0 0 16px transparent}}
+@keyframes ink-in {from{opacity:0;transform:translateY(9px)}}
+.board-0 .paper-guide {opacity:1;z-index:1}
+.source-leg,.board-0 .template,.board-0 .trace-stop,.sample-link {stroke:#317978}
+.sample-link {stroke-dasharray:3 6;stroke-width:1.2;opacity:.73}
+.paper-guide .lead {stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .62s ease;stroke:#526475}
+.paper-guide .inlet {opacity:0;transition:opacity .32s .48s}
+.step-done .lead {stroke-dashoffset:0}
+.step-done .inlet {opacity:1}
+.heat-reading {display:block;margin-top:.65em;font:13px var(--story-body);color:#b9b5c7;font-variant-numeric:tabular-nums}
+.working-heat {opacity:0;transition:opacity .2s}
+.board-1:not(.step-done) .torch:active .working-heat,.board-1:not(.step-done):has([data-action=redo]:not([hidden])) .working-heat {opacity:1}
+.bend-target {transition:opacity .5s}
+.step-done .bend-target,.step-done .assembly .backplate,.step-done .assembly .socket,.board-5.step-done .route {opacity:0}
+.gas-key {display:flex;gap:1.45em;font-size:14px;margin:.85em 0}
+.gas-key span::before {content:"";display:inline-block;width:.68em;height:.68em;background:#f4d2ad;border-radius:50%;margin-right:.5em}
+.gas-key span+span::before {background:#8ee3f4}
+.particles .air {fill:#f4d2ad}
+.particles .gas {fill:#8ee3f4}
+.particles g {transition:transform .67s var(--lag) ease-in-out,opacity .55s var(--lag)}
+.particles circle {animation:gas-drift 3s ease-in-out infinite alternate}
+@keyframes gas-drift {from{transform:translate(-8px,5px)}to{transform:translate(8px,-6px)}}
+[data-seal="2"] .air,[data-seal="3"] .air,.craft-board:not([data-seal="3"]) .gas {opacity:0;transform:translateX(var(--exit))}
+[data-seal="3"] .gas {transition-delay:var(--lag)}
+[data-action=gas]:disabled {opacity:.6}
+.board-4 {background:#111218}
+.board-4 .craft-atmos {opacity:0;transition:opacity 1s}
+.board-4.powered .craft-atmos {opacity:.95}
+.board-4::before {background:radial-gradient(ellipse 38% 27% at 38% 59%,#fb739878,transparent),radial-gradient(ellipse 42% 34% at 61% 59%,#ffdc797d,transparent),radial-gradient(ellipse 20% 48% at 85% 38%,#57e8bd68,transparent)}
+.board-4.powered::before {opacity:1}
+.board-4.step-done .feedback,.board-4.step-done .feedback::before {animation-delay:.75s}
+.board-3.step-done .feedback,.board-3.step-done .feedback::before {animation-delay:.8s}
+.board-5 .assembly .piece-caption {font:500 17px var(--story-body);text-anchor:middle;fill:#f1d6ad;pointer-events:none}
+.assembly :is(.socket,.backplate),.board-5 .route {transition:opacity .5s}
+.assembly .fitted {display:none}
+.assembly.fitting .socket:not(.receiving) {opacity:.12}
+.assembly.fitting .receiving {stroke:#ffe799;stroke-width:7;filter:drop-shadow(0 0 5px #ffa365)}
+.board-5 .assembly {transition:transform .75s ease}
+.board-5.step-done .assembly {transform:translate(-300px,-98px) scale(1.19)}
+.board-5.step-done .assembly .mounted {stroke:#dfe6ea;stroke-width:6}
+@media(max-width:680px){
+  .board-5 .assembly {transform:translate(-514px,58px) scale(1.4,.62)}
+  .board-5.step-done .assembly {transform:translate(-1060px,-54px) scale(1.74,.71)}
+  .board-5 .assembly .piece-caption {font-size:25px}
+  .board-5 .craft-copy {width:89%;bottom:1%}
+  .board-3 .craft-copy {width:73%}
+  .board-0 .source-design {bottom:calc(100% + 3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .step-done .feedback,.step-done .feedback::before,.particles circle {animation:none}
+  .board-5 .assembly,.particles g,.paper-guide * {transition:none}
+}
+
+.board-5 .craft-copy {max-width:24%}
+.board-5 .craft-label,.board-2 .craft-label,.board-3 .craft-label {left:40%}
+@media(max-width:680px){
+  .board-5 .craft-copy {max-width:none}
+  .board-5 .route {opacity:.14;mask-image:linear-gradient(#000,transparent 23%)}
+  .board-5 .craft-label,.board-2 .craft-label,.board-3 .craft-label {left:auto;right:6%}
+  .board-3 .craft-label {font-size:12px;letter-spacing:0;right:3%}
+  .board-0 .craft-tools {gap:4px}
+  .board-0 .craft-tools [data-action=next] {font-size:15px;padding-inline:12px}
+  .board-0 .craft-copy {width:68%}
+  .board-0 .craft-copy .instructions {font-size:16px}
+  .board-0 .source-design {left:0;bottom:calc(100% + 4px)}
+  .paper-guide .sample-link {stroke-width:2.8}
 }

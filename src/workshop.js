@@ -9,7 +9,7 @@ const boards = [
   ['弯折灯管','一根玻璃管，一双手','向下拖动玻璃管末端，让软化的转角贴合虚线纸样。','M181 -1V515Q181 545 211 545H443Q473 545 473 575V769'],
   ['封装、抽气与充气','走进灯管内部','先封接两端电极，从排气口抽走空气，再充入低压气体。','M473 -1V240Q473 270 503 270H1134Q1164 270 1164 300V769'],
   ['灯管试亮','光从哪里来？','接通电源，观察填充气体放电时，这段玻璃管怎样亮起来。','M1164 -1V418Q1164 448 1134 448H251Q221 448 221 478V769'],
-  ['招牌组装','让每一笔光各归其位','把牛形、中英文店名分别拖到虚线底板上。装好后，去街头点亮整块招牌。','M221 -1V150Q221 180 251 180H598'],
+  ['招牌组装','让每一笔光各归其位','把牛形、中英文店名分别拖到虚线底板上。装好后，去街头点亮整块招牌。','M221 -1V150Q221 180 251 180H402'],
 ];
 const results=[
   ['纸样描好了','牛蹄的转折已经标在纸上，可以按这段轮廓准备玻璃管。'],
@@ -17,10 +17,10 @@ const results=[
   ['转角对齐了','弯好的玻璃管贴合了纸样，接下来要封上电极。'],
   ['低压气体已充入','电极已封接，空气已抽出。这段玻璃管可以试亮了。'],
   ['这段灯管亮了','电流通过管内气体，光沿着刚才弯出的转角亮起。'],
-  ['三段灯管已就位','牛形轮廓和中英文店名已装好，该去街头点亮它了。']
+  ['招牌组装完成','牛形轮廓和中英文店名已装好，该去街头点亮它了。']
 ];
 const labels=['牛形轮廓','英文店名','中文店名'];
-const positions=[[465,180,.35],[635,560,.42],[1030,510,.42]];
+const positions=[[405,126,.31],[373,357,.45],[385,432,.61]];
 const target=[745,219,.54];
 function pose([x,y,k]){return `translate(${x} ${y}) scale(${k})`;}
 function stageArt(i) {
@@ -39,10 +39,11 @@ function stageArt(i) {
       <defs><linearGradient id="thermal-falloff"><stop stop-color="black"/><stop class="warm-leading" offset=".2" stop-color="white"/><stop class="warm-trailing" offset=".8" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="warm-glass-reveal" maskUnits="userSpaceOnUse" x="275" y="90" width="620" height="205"><rect class="thermal-span" x="790" y="90" width="0" height="205" fill="url(#thermal-falloff)"/></mask></defs>
       <g mask="url(#warm-glass-reveal)">${glass('M831 192H329','warm-paint','hot',215)}</g>
       <path class="tick" d="M370 155v10m0 54v11m420-75v10m0 54v11"/><path class="heat-direction" d="M628 248H547m12-10-12 10 12 10"/>
+      <defs><radialGradient id="working-heat"><stop stop-color="#fffbd6"/><stop offset=".31" stop-color="#ffed72"/><stop offset=".7" stop-color="#ff884f" stop-opacity=".68"/><stop offset="1" stop-color="#fc765a" stop-opacity="0"/></radialGradient></defs>
       <g class="torch grab" transform="translate(790 192)">
         <rect x="-61" y="-26" width="190" height="302" fill="transparent" pointer-events="all"/>
         <g class="flame-light" pointer-events="none">
-          <ellipse class="tip-reflection" cx="-3" cy="0" rx="84" ry="26" fill="url(#flame-aura)"/>
+          <ellipse class="working-heat" rx="68" ry="23" fill="url(#working-heat)"/><ellipse class="tip-reflection" cx="-3" cy="0" rx="84" ry="26" fill="url(#flame-aura)"/>
           <ellipse transform="rotate(-16 8 31)" cx="8" cy="31" rx="29" ry="69" fill="url(#flame-aura)"/>
           <path opacity=".45" filter="url(#flame-soft)" d="M-5 -17C-9 12 -2 45 19 70C37 47 12 22 -5 -17Z" fill="url(#torch-flame)"/><path d="M-3 -5C4 17 -4 26 7 49Q12 60 20 73Q29 46 14 28Q7 21 -3 -5Z" fill="url(#torch-flame)"/>
           <path d="M8 34Q19 44 20 70Q9 54 8 34Z" fill="#e3f8ff"/>
@@ -72,7 +73,14 @@ function stageArt(i) {
       </defs>
       <g class="cutaway"><rect x="473" y="230" width="615" height="80" rx="40"/>
         <path class="section-reflection" d="M509 240Q780 235 995 241M691 298Q886 303 1047 295"/>
-        <g class="particles"></g>
+        <g class="particles">
+          ${['air','gas'].map((type,j)=>Array.from({length:j?19:44},(_,k)=>{
+            const x=550+k*223%459, y=249+k*19%43;
+            return `<g class="${type}" style="--exit:${1018-x}px;--lag:${(k*31)%400}ms">
+              <circle cx="${x}" cy="${y}" r="${j?5:3.6}" style="animation-delay:-${k*.37}s;animation-duration:${2+k%5*.37}s"/>
+            </g>`;
+          }).join('')).join('')}
+        </g>
         <g class="electrodes"><use href="#electrode-cup" transform="translate(473 270)"/><use href="#electrode-cup" transform="translate(1088 270) scale(-1 1)"/></g>
       </g>`;
     case 4:return `<defs><mask id="discharge-reveal" maskUnits="userSpaceOnUse" x="-280" y="-280" width="1926" height="1328">
@@ -102,8 +110,13 @@ export class WorkshopScene {
       <canvas class="craft-atmos" aria-hidden="true"></canvas>
       <svg class="craft-art" viewBox="${i===0?'556 418 285 425':'0 0 1366 768'}" preserveAspectRatio="${i===0?'xMidYMid meet':'none'}" aria-label="${label}操作区">
         ${i<1||i===2?'':glass(path,'route')}${stageArt(i)}
-      </svg>${i===0?'<svg class="paper-guide" viewBox="0 0 1366 768" preserveAspectRatio="none" aria-hidden="true"><path/></svg>':''}<div class="craft-label">第二幕　／　一双手　 <b>0${i+1}</b>　${label}</div>
-      <div class="craft-copy">${i===0?'<figure class="source-design"><svg viewBox="35 45 940 775" aria-label="第一幕牛形设计稿，深色实线标出前腿"><path class="source-outline"/><path class="source-leg"/></svg><figcaption>牛形设计稿 · 前腿取样</figcaption></figure>':''}<h2 tabindex="-1">${title}</h2><p>${body}</p><p class="feedback" role="status"></p><div class="craft-tools">${controls(i)}${i<3||i===5?'<button data-action="redo" hidden>重做本步</button>':''}<button data-action="next">${i===5?'前往街道':'下一道工序'} →</button></div></div></article>`).join('');
+      </svg>${i===0?`<svg class="paper-guide" viewBox="0 0 1366 768" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="paper-glass"><stop stop-color="#7b869b"/><stop offset=".24" stop-color="#bbcbd8"/><stop offset=".5" stop-color="#313543"/><stop offset=".82" stop-color="#74697e"/><stop offset="1" stop-color="#b5c1ce"/></linearGradient></defs>
+        <path class="sample-link"/><path class="lead" pathLength="1"/><path class="inlet" fill="url(#paper-glass)" stroke="none"/></svg>`:''}<div class="craft-label">第二幕　／　一双手　 <b>0${i+1}</b>　${label}</div>
+      <div class="craft-copy">${i===0?'<figure class="source-design"><svg viewBox="35 45 940 775" aria-label="第一幕牛形设计稿，深色实线标出前腿"><path class="source-outline"/><path class="source-leg"/></svg><figcaption>牛形设计稿 · 前腿取样</figcaption></figure>':''}<h2 tabindex="-1">${title}</h2><p class="instructions">${body}</p>
+        ${i===3?'<div class="gas-key"><span>空气</span><span>填充气体</span></div>':''}
+        ${i===1?'<small class="heat-reading"></small>':''}
+        <p class="feedback" role="status"></p><div class="craft-tools">${controls(i)}${i<3||i===5?'<button data-action="redo" hidden>重做本步</button>':''}<button data-action="next">${i===5?'前往街道':'下一道工序'} →</button></div></div></article>`).join('');
     this.panels=[...section.querySelectorAll('article')];
     this.panels.forEach((el,i)=>{
       el.addEventListener('click',e=>{
@@ -121,20 +134,10 @@ export class WorkshopScene {
       svg.addEventListener('pointerup',e=>this.release(e,true));
       svg.addEventListener('lostpointercapture',e=>this.release(e,false));
     });
-    this.result=document.createElement('dialog');
-    this.result.className='craft-result';
-    this.result.setAttribute('aria-labelledby','result-title');
-    this.result.setAttribute('aria-describedby','result-description');
-    this.result.innerHTML=`<div class="result-content"><div class="result-kicker"></div><h2 id="result-title"></h2><p id="result-description"></p><div class="result-actions"><button data-continue autofocus></button><button data-stay>留在本步</button></div></div>`;
-    section.after(this.result);
-    this.result.querySelector('[data-stay]').onclick=()=>this.result.close();
-    this.result.querySelector('[data-continue]').onclick=()=>{
-      const i=this.resultStep;
-      this.result.close();
-      this.advance(i);
-    };
     this.refreshDesign();
-    new ResizeObserver(()=>this.alignPaperGuide()).observe(this.panels[0]);
+    const layout=new ResizeObserver(()=>this.alignPaperGuide());
+    layout.observe(this.panels[0]);
+    layout.observe(this.panels[0].querySelector('.craft-copy'));
     this.panels.forEach((_,i)=>this.render(i));
   }
   refreshDesign(){
@@ -156,7 +159,15 @@ export class WorkshopScene {
     const guide=board.querySelector('.paper-guide'), mark=board.querySelector('.measure');
     // Carry the bend annotation to the next sheet's inlet in board coordinates.
     const end=new DOMPoint(61,18).matrixTransform(mark.getScreenCTM()).matrixTransform(guide.getScreenCTM().inverse());
-    guide.firstElementChild.setAttribute('d',`M${end.x} ${end.y} H1104 V769`);
+    const local=guide.getScreenCTM().inverse();
+    const onGuide=path=>path.getPointAtLength(path.getTotalLength()*.85).matrixTransform(path.getScreenCTM()).matrixTransform(local);
+    const a=onGuide(board.querySelector('.source-leg')), b=onGuide(board.querySelector('.tracing'));
+    const middle=(a.x+b.x)/2;
+    guide.querySelector('.sample-link').setAttribute('d',`M${a.x} ${a.y} C${middle} ${a.y} ${middle} ${b.y} ${b.x} ${b.y}`);
+    const join=Math.min(715,end.y+35);
+    guide.querySelector('.lead').setAttribute('d',`M${end.x} ${end.y} H1104 V${join}`);
+    const radius=Math.min(30,Math.max(11,board.clientWidth/1366*24))*1366/board.clientWidth;
+    guide.querySelector('.inlet').setAttribute('d',`M1103 ${join} Q1103 746 ${1104-radius} 763 V770 H${1104+radius} V763 Q1105 746 1105 ${join}Z`);
   }
   render(i){
     const el=this.panels[i];
@@ -184,7 +195,9 @@ export class WorkshopScene {
       span.setAttribute('opacity',Math.min(1,swept/15));
       q('.warm-leading').setAttribute('offset',feather/(swept+feather*2));
       q('.warm-trailing').setAttribute('offset',1-feather/(swept+feather*2));
-      caption=state.heat===1?'玻璃已软化，可以弯折。':state.heat?'受热区段 '+Math.round(state.heat*100)+'% · 继续向左移动':'冷玻璃 · 从右侧喷灯开始';
+      q('.heat-reading').hidden=state.heat===1;
+      q('.heat-reading').textContent='已加热 '+Math.round(state.heat*100)+'%';
+      caption=state.heat?'亮黄处正在受热，橙红处已扫过。':'冷玻璃 · 从右侧喷灯开始';
     }else if(i===2){
       const angle=state.bend*Math.PI/2;
       const x=443+30*Math.sin(angle),y=545+30*(1-Math.cos(angle));
@@ -197,8 +210,7 @@ export class WorkshopScene {
     }else if(i===3){
       const n=state.seal;
       q('.electrodes').style.opacity=Number(n>=1);
-      const count=[44,44,3,19][n];
-      q('.particles').innerHTML=Array.from({length:count},(_,k)=>`<circle cx="${530+k*223%495}" cy="${248+k*19%43}" r="${n===3?5:3.6}" fill="${n===3?'#90cfdd':'#c6bab0'}"/>`).join('');
+      el.dataset.seal=n;
       const btn=q('[data-action="gas"]');
       btn.textContent=['封装电极','抽气','充气','重新观察'][n];
       caption=['两端尚未封接 · 先装上电极。','① 两端电极已就位 · 接着抽走空气。','② 空气已抽出 · 可以充入低压气体。','③ 蓝色粒子表示填充气体，玻璃仍未通电。'][n];
@@ -210,7 +222,7 @@ export class WorkshopScene {
       caption=state.tested?'通电中 · 这段灯管已亮起。':'电源断开 · 观察管壁，按下开关试亮。';
     }else{
       const installed=state.modules;
-      const ghosts=this.parts.map(part=>`<g transform="${pose(target)}" class="socket">${part}</g>`).join('');
+      const ghosts=this.parts.map((part,j)=>`<g transform="${pose(target)}" class="socket ${installed.includes(j)?'fitted':''}">${part}</g>`).join('');
       q('.assembly').innerHTML='<rect x="738" y="230" width="540" height="433" rx="12" class="backplate"/>'+ghosts+this.parts.map((part,j)=>{
         const done=installed.includes(j);
         return `<g transform="${pose(done?target:positions[j])}" class="${done?'mounted':'piece grab'}" data-piece="${j}">${part}</g>`;
@@ -220,6 +232,11 @@ export class WorkshopScene {
         const hit=document.createElementNS('http://www.w3.org/2000/svg','rect');
         for(const [key,v] of Object.entries({x:box.x-10,y:box.y-10,width:box.width+20,height:box.height+20,fill:'transparent',stroke:'none'}))hit.setAttribute(key,v);
         piece.prepend(hit);
+      }
+      for(const piece of el.querySelectorAll('.piece')){
+        const j=Number(piece.dataset.piece);
+        const box=piece.getBBox(), [x,y,k]=positions[j];
+        q('.assembly').insertAdjacentHTML('beforeend',`<text class="piece-caption" x="${x+k*(box.x+box.width/2)}" y="${y+k*box.y-8}">0${j+1}　${labels[j]}</text>`);
       }
       const btn=q('[data-action="install"]'),next=labels.findIndex((_,j)=>!installed.includes(j));
       btn.hidden=next<0;btn.textContent=next<0?'':'辅助安装'+labels[next];
@@ -234,27 +251,19 @@ export class WorkshopScene {
     const next=q('[data-action="next"]');
     next.hidden=!done;
     next.textContent=i===5?'去街头点亮 →':'下一道工序 →';
+    q('.instructions').textContent=done?results[i][1]:boards[i][2];
+    if(done)caption=results[i][0];
     if(q('.feedback').textContent!==caption)q('.feedback').textContent=caption;
   }
-  showResult(i){
-    clearTimeout(this.resultTimer);
-    this.resultTimer=setTimeout(()=>{
-      const el=this.panels[i], bounds=el.getBoundingClientRect();
-      if(el.hidden || !craftCompletion(state)[i] || bounds.bottom<=0 || bounds.top>=innerHeight || document.querySelector('dialog[open]'))return;
-      this.resultStep=i;
-      this.result.querySelector('.result-kicker').textContent='工序 0'+(i+1)+'　／　恭喜完成';
-      this.result.querySelector('h2').textContent=results[i][0];
-      this.result.querySelector('p').textContent=results[i][1];
-      this.result.querySelector('[data-continue]').textContent=i===5?'去街头点亮 →':'继续 · '+boards[i+1][0]+' →';
-      this.result.showModal();
-    },i===4?850:180);
+  unlockNext(i){
+    if(state.craftIndex!==i || !craftCompletion(state)[i])return;
+    state.craftIndex=i+1;
+    save();
+    this.section.dispatchEvent(new Event('craft-access'));
   }
   advance(i){
     if(!craftCompletion(state)[i] || i>state.craftIndex)return;
-    clearTimeout(this.resultTimer);
-    state.craftIndex=Math.max(state.craftIndex,i+1);
-    save();
-    this.section.dispatchEvent(new Event('craft-access'));
+    this.unlockNext(i);
     const target=i===5?'lighting':'craft-'+(i+2);
     this.section.dispatchEvent(new CustomEvent('craft-next',{detail:target}));
   }
@@ -272,7 +281,12 @@ export class WorkshopScene {
       state[key]=Math.min(1,state[key]+.25);
       if(i===1){this.torchX=790-420*state.heat;this.torchY=192;}
     }
-    if(action==='gas')state.seal=(state.seal+1)%4;
+    if(action==='gas'){
+      state.seal=(state.seal+1)%4;
+      const gasButton=this.panels[i].querySelector('[data-action="gas"]');
+      gasButton.disabled=true;
+      setTimeout(()=>gasButton.disabled=false,state.seal===1?400:1050);
+    }
     if(action==='power'){state.tested=!state.tested;this.audio.cue('power');}
     if(action==='install')return this.install(labels.findIndex((_,j)=>!state.modules.includes(j)));
     const done=craftCompletion(state)[i];
@@ -281,12 +295,12 @@ export class WorkshopScene {
       this.section.dispatchEvent(new Event('craft-access'));
     }
     this.render(i);save();
-    if(!wasDone && done)this.showResult(i);
+    if(!wasDone && done)this.unlockNext(i);
   }
   install(j){
     if(j<0||state.modules.includes(j))return;
     state.modules.push(j);this.render(5);save();this.audio.cue('glass');
-    if(state.modules.length===3)this.showResult(5);
+    if(state.modules.length===3)this.unlockNext(5);
   }
   point(e,svg){
     return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -301,7 +315,10 @@ export class WorkshopScene {
       const line=svg.querySelector('.tracing'), tip=line.getPointAtLength(line.getTotalLength()*state.trace);
       this.drag.pencilOffset={x:this.drag.start.x-tip.x,y:this.drag.start.y-tip.y};
     }
-    if(i===5)this.panels[i].querySelectorAll('.socket')[Number(grip.dataset.piece)].classList.add('receiving');
+    if(i===5){
+      svg.querySelector('.assembly').classList.add('fitting');
+      svg.querySelectorAll('.socket')[Number(grip.dataset.piece)].classList.add('receiving');
+    }
     if(i===1)this.drag.tip=[this.torchX??790-420*state.heat,this.torchY??192];
     e.preventDefault();
     svg.setPointerCapture(e.pointerId);
@@ -340,13 +357,14 @@ export class WorkshopScene {
     const drag=this.drag;if(!drag||e.pointerId!==drag.id)return;
     this.drag=null;
     if(drag.i===5){
+      drag.svg.querySelector('.assembly').classList.remove('fitting');
       const j=Number(drag.grip.dataset.piece),[x,y]=drag.offset??positions[j];
       const box=drag.grip.getBBox();
       const delta=positions[j][2]-target[2];
       if(drop && Math.hypot(x-target[0]+delta*(box.x+box.width/2),y-target[1]+delta*(box.y+box.height/2))<80)this.install(j);
       else this.render(5);
     }
-    if(drag.i<3 && craftCompletion(state)[drag.i])this.showResult(drag.i);
+    if(drag.i<3 && craftCompletion(state)[drag.i])this.unlockNext(drag.i);
     save();
   }
 }

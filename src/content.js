@@ -4,7 +4,7 @@ export const chapters = [
   ['workshop', '第二幕', '一双手'],
   ['lighting', '第三幕', '一块招牌亮起来了'],
   ['city', '第四幕', '一座城市的霓虹'],
-  ['epilogue', '第四幕', '再次相遇'],
+  ['epilogue', '终幕', '再次相遇'],
 ];
 
 export const sources = {

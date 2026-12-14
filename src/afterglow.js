@@ -1,0 +1,160 @@
+import {atlas, link} from './content.js';
+import {signParts} from './cow-study.js';
+import {clamp,ramp} from './state.js';
+
+function landmark(){
+  const parts=signParts((1-.53)/.60);
+  return `<div class="landmark"><svg viewBox="35 45 940 775" fill="none" aria-label="森美餐厅牛形招牌数字复原" role="img">
+    ${parts.map((part,i)=>`<g class="sign-part part-${i}">${part}</g>`).join('')}
+  </svg></div>`;
+}
+
+function balcony(ride=false,missing=false){
+  return `<div class="balcony${ride?' route-view':''}">
+    <img src="./assets/backgrounds/garden.webp" alt="西营盘街边，阳台的绿叶垂向街道，下方是一座车站" loading="lazy">
+    <span class="stop-disc" aria-hidden="true"></span>
+    ${missing?'':landmark()}
+  </div>`;
+}
+
+function busWindow(later){
+  return `<div class="bus-shell">
+    <div class="bus-window">
+      <div class="passing-blocks">${balcony(true,later)}</div>
+      <div class="window-glint"></div>
+    </div>
+    <div class="grab-pole" aria-hidden="true"></div>
+    <div class="hanging-loop" aria-hidden="true"></div>
+  </div>`;
+}
+
+export function nightScenes(){
+  return `<section id="lighting" class="scene night-plate">
+    <div class="night-frame">
+      <div class="avenue"></div>
+      <div class="lamp-spill"></div>
+      <div class="install-sign" role="img" aria-label="挂在皇后大道西的森美餐厅牛形招牌"></div>
+      <div class="night-caption">
+        <small>第三幕　／　香港 · 皇后大道西</small>
+        <h2 tabindex="-1">今晚，认得它了。</h2>
+        <p id="lighting-status" aria-live="polite"></p>
+        <button type="button" id="street-power"><span>点亮森美餐厅</span></button>
+      </div>
+    </div>
+  </section>
+  <section id="city" class="scene night-plate">
+    <div class="night-frame">
+      <div class="avenue"></div>
+      <div class="night-caption"><small>第四幕　／　1970—1980年代 · 香港</small>
+        <h2>每一家店，都想被看见。</h2>
+        <div class="city-words"><p>酒楼、商店、戏院、旅馆……</p><p>越来越多的名字亮在夜晚的街头。</p><p>一家家的灯光，组成了一座城市独特的风景。</p></div>
+        <div class="street-archives" aria-label="打开各区招牌档案">${atlas.map((entry,i)=>`<button type="button" data-dialog="atlas-${i}">${entry.name}</button>`).join('')}</div>
+      </div>
+    </div>
+  </section>
+  <section id="epilogue" class="scene">
+    <article class="memory" id="neighbours">
+      <div class="night-frame">${balcony()}
+        <div class="night-caption">
+          <small>终幕　／　再次相遇　·　口述情境演绎</small>
+          <h2>一头住在街上的牛</h2>
+          <p>街坊家的盆栽，偶然成了这头牛的青草。<br>它就这样，在街上陪伴了人们几十年。</p>
+        </div>
+      </div>
+    </article>
+    <article class="memory ride" id="ride-home">
+      <div class="night-frame">${busWindow(false)}
+        <div class="night-caption">
+          <h2>看见它，就知道快到了</h2>
+          <p>对于住在这里的人来说，看见这头牛，就知道离家不远了。</p>
+          <button id="alight" type="button" disabled>准备下车</button>
+        </div>
+      </div>
+    </article>
+    <article class="memory" id="removed" hidden>
+      <div class="night-frame">${balcony()}
+        <div class="night-caption">
+          <h2 tabindex="-1">2015年，那头牛不见了</h2>
+          <p>2015年，出于安全方面的考虑，森美餐厅的霓虹招牌被拆除了。</p>
+        </div>
+      </div>
+    </article>
+    <article class="memory ride" id="missed" hidden>
+      <div class="night-frame">${busWindow(true)}
+        <div class="night-caption"><h2>这一次，坐过站了</h2>
+          <p>有些在这里住了几十年的街坊，竟然坐过了站。</p>
+        </div>
+      </div>
+    </article>
+    <article class="memory" id="ending" hidden>
+      <div class="night-frame">
+        <div class="museum-object">${landmark()}</div>
+        <div class="night-caption">
+          <small>森美餐厅霓虹招牌　·　数字复原</small>
+          <h2>再次相遇</h2>
+          <p>如今，这头牛被香港M+博物馆收藏。它离开了街道，却没有离开这座城市的记忆。</p>
+          <aside>街景与乘车画面依据叶凤仪口述进行情境演绎，非历史影像。<br>
+            ${link('object','M+ 馆藏 2015.304')}　${link('audio','叶凤仪口述')}　${link('removal','拆卸记录')}
+          </aside>
+        </div>
+        <div class="last-words">
+          <p>最初，它只是想让人认出一家店。</p>
+          <p>后来，它成了人们认得回家路的方式。</p>
+          <h2>认得</h2>
+          <a href="#prologue">重回霓虹街道 ↑</a>
+        </div>
+      </div>
+    </article>
+  </section>`;
+}
+
+export function memorySequence(audio){
+  const scenes=Array.from(document.querySelectorAll('.memory'));
+  const button=document.getElementById('alight');
+  const footer=document.querySelector('.site-footer');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function unlock(){
+    for(const scene of scenes.slice(2)) scene.hidden=false;
+    footer.hidden=false;
+  }
+  button.addEventListener('click',()=>{
+    unlock();
+    audio.cue('glass');
+    const removal=scenes[2];
+    history.replaceState(null,'','#removed');
+    removal.querySelector('h2').focus({preventScroll:true});
+    removal.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+  });
+
+  return function updateMemory(){
+    const height=window.innerHeight;
+    for(const scene of scenes){
+      if(scene.hidden)continue;
+      const bounds=scene.getBoundingClientRect();
+      if(bounds.top>height || bounds.bottom<0)continue;
+      const t=clamp(-bounds.top/Math.max(1,bounds.height-scene.firstElementChild.offsetHeight));
+      const value=(key,v)=>scene.style.setProperty('--'+key,v.toFixed(4));
+      if(scene.classList.contains('ride')){
+        const later=scene.id==='missed';
+        // Same roadside positions on both trips. Only the second goes past the stop.
+        const distance=later?ramp(t,.02,.8):ramp(t,.02,.84)*.51;
+        value('ride',reduced.matches?(distance<.35?0:distance>.74?1:.51):distance);
+        if(!later)button.disabled=distance<.39;
+        else {
+          value('memory-copy',ramp(t,.8,.92));
+          scene.querySelector('.night-caption').inert=t<.8;
+        }
+      }else if(scene.id==='removed'){
+        value('landmark',1-ramp(t,.05,.62));
+        value('memory-copy',ramp(t,.48,.76));
+      }else if(scene.id==='ending'){
+        value('archive',1-ramp(t,.25,.48));
+        value('first-line',ramp(t,.49,.61));
+        value('second-line',ramp(t,.62,.74));
+        value('title',ramp(t,.77,.92));
+        scene.querySelector('.night-caption').inert=t>.42;
+        scene.querySelector('.last-words').inert=t<.8;
+      }
+    }
+  };
+}

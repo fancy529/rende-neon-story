@@ -1,7 +1,9 @@
 import { startFirstActCamera } from './first-act-camera.js';
 import { startPrologueCamera } from './prologue-camera.js';
 import { AudioController } from './audio.js';
-import { bull, icon } from './art.js';
+import {memorySequence} from './afterglow.js';
+import {setLightCursor} from './light-cursor.js';
+import { icon } from './art.js';
 import { chapters } from './content.js';
 import { dialogMarkup, shell } from './scenes.js';
 import { clamp, ramp, save, state } from './state.js';
@@ -11,8 +13,10 @@ import { WorkshopScene } from './workshop.js';
 
 const byId = (id) => document.getElementById(id);
 byId('app').innerHTML = shell();
+setLightCursor();
 byId('origin').addEventListener('design-finished',event => {
   if(state.legs!==event.detail.legs){
+    for(const id of ['removed','missed','ending'])byId(id).hidden=true;
     state.trace=state.heat=state.bend=state.seal=0;
     state.tested=state.lit=false;
     state.modules=[];
@@ -46,12 +50,12 @@ let active = -1;
 
 function go(target, instant = false) {
   if(typeof target==='string' && byId(target)?.closest('[hidden]')){
-    target=state.enteredWorkshop?'craft-'+Math.min(6,state.craftIndex+1):'wish-study';
+    target=state.craftIndex===6 && state.enteredWorkshop?'ride-home':state.enteredWorkshop?'craft-'+Math.min(6,state.craftIndex+1):'wish-study';
     history.replaceState(null,'','#'+target);
   }
   const element = typeof target === 'string' ? byId(target) : null;
   const top = element ? element.getBoundingClientRect().top + scrollY : target;
-  const needsOffset = ['origin', 'epilogue', 'ending'].includes(target);
+  const needsOffset = target==='origin';
   const barHeight = document.querySelector('.masthead').offsetHeight;
   const animate = !reduced.matches && !instant && ['ending'].includes(target);
   window.scrollTo({ top: Math.max(0, top - (needsOffset ? barHeight : 0)), behavior: animate ? 'smooth' : 'instant' });
@@ -84,7 +88,7 @@ function syncAccess(){
   });
   const locked=!state.enteredWorkshop || state.craftIndex<6;
   for(const id of ['lighting','city','epilogue'])byId(id).hidden=locked;
-  document.querySelector('.site-footer').hidden=locked;
+  document.querySelector('.site-footer').hidden=locked || byId('ending').hidden;
   syncChapterLinks(document);
 }
 byId('workshop').addEventListener('craft-access',syncAccess);
@@ -147,7 +151,7 @@ function renderLighting() {
   const power = byId('street-power');
   power.setAttribute('aria-pressed', String(state.lit));
   power.querySelector('span').textContent = state.lit ? '关闭街道电源' : '点亮森美餐厅';
-  byId('lighting-status').textContent = state.lit ? '从此，街上多了一个容易被认出的名字。' : '一头牛，终于从设计稿走进街道。白色的牛形轮廓、绿色的英文和橙红色的中文，在夜色中亮起。';
+  byId('lighting-status').textContent = state.lit ? '从此，街上多了一个容易被认出的名字。' : '一头牛，终于从设计稿走进街道。';
 }
 byId('street-power').addEventListener('click', () => {
   state.lit = !state.lit;
@@ -156,38 +160,8 @@ byId('street-power').addEventListener('click', () => {
   save();
 });
 
-function revealEnding(mode, jump = true) {
-  const epilogue = byId('epilogue');
-  const cow = byId('find-cow');
-  epilogue.classList.add('past');
-  if (mode === 'found') {
-    state.found = true;
-    save();
-    epilogue.classList.add('found');
-    byId('hint').disabled = true;
-    cow.disabled = true;
-    audio.cue('glass');
-  }
-  byId('found-feedback').hidden = mode !== 'found';
-  byId('ending').hidden = false;
-  if (jump) {
-    const title = byId('ending').querySelector('h3');
-    title.tabIndex = -1;
-    title.focus({ preventScroll:true });
-    go('ending');
-  }
-}
-byId('hint').addEventListener('click', event => {
-  const epilogue = byId('epilogue');
-  const hinted = epilogue.classList.toggle('hinted');
-  event.target.setAttribute('aria-pressed', String(hinted));
-  event.target.textContent = hinted ? '提示：看看右边楼上的白色轮廓' : '给我一点提示';
-});
-byId('find-cow').addEventListener('click', () => revealEnding('found'));
-byId('skip-search').addEventListener('click', () => revealEnding('skip'));
-
 renderLighting();
-if (state.found) revealEnding('found', false);
+const updateMemory=memorySequence(audio);
 
 const [intro, origin, workshopSection, lighting, city] = sceneElements;
 
@@ -220,14 +194,14 @@ function update() {
 
   if (!lighting.hidden && y + viewport >= lighting.offsetTop && y <= city.offsetTop + viewport) {
     const progress = within(lighting, y);
-    set(lighting, { camera: quick ? 0 : .85 - progress * .85, install: quick ? 1 : ramp(progress,0,.45), night: ramp(progress,.14,.7), 'light-copy': quick ? 1 : ramp(progress,0,.27) });
-    lighting.classList.toggle('installation-ready', quick || progress >= .2);
+    set(lighting, { camera: quick ? 0 : .85 - progress * .85 });
   }
   if (!city.hidden && y + viewport >= city.offsetTop && y < city.offsetTop + city.offsetHeight + viewport) {
     const progress = within(city, y);
-    set(city, { camera: quick ? 0 : 1-progress, spread: quick ? 1 : progress, 'city-bright': quick ? 1 : ramp(progress,.12,.87) });
+    set(city, { spread: quick ? 1 : progress, 'city-bright': quick ? 1 : ramp(progress,.12,.87) });
     city.dataset.beat = String(progress < .3 ? 0 : progress < .69 ? 1 : 2);
   }
+  if(!byId('epilogue').hidden)updateMemory();
   const section=sceneElements[current];
   const length=section===workshopSection?workshop.panels[0].offsetHeight*workshop.panels.length:section.offsetHeight;
   const fraction=clamp((y-section.offsetTop)/Math.max(1,length-(current===sceneElements.length-1?viewport:0)));

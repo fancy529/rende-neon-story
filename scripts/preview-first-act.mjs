@@ -20,7 +20,7 @@ function pack(name){
 pack('app.js');
 const launch=`if(new URLSearchParams(location.search).has('workshop')){
   document.body.innerHTML='<div id="app"></div>';
-  for(const name of ['style','art-direction','prologue','first-act']){
+  for(const name of ['style','art-direction','prologue','first-act','afterglow']){
     const el=document.createElement('link');el.rel='stylesheet';el.href='../dist/src/'+name+'.css';
     await new Promise((ok,fail)=>{el.onload=ok;el.onerror=fail;document.head.append(el)});
   }
