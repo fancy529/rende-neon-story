@@ -1,3 +1,4 @@
+import {workshopDemo} from './workshop-demo.js';
 import { firstAct } from './first-act.js';
 import { atlas, chapters, link, notes, sources } from './content.js';
 import { nightScenes } from './afterglow.js';
@@ -11,7 +12,7 @@ export function shell() {
     <a class="skip-link" href="#origin">跳至第一幕</a>
     <header class="masthead">
       <a href="#prologue" class="mast-brand"><span>认得</span><small>一块霓虹招牌的诞生与城市记忆</small></a>
-      <div class="mast-actions"><button id="sound" type="button" aria-pressed="false">${icon('mute')}<span>声音关闭</span></button><button data-dialog="chapters" type="button">${icon('list')}<span>章节</span></button></div>
+      <div class="mast-actions"><button id="sound" title="开关《Hong Kong》、场景音效和触感" type="button" aria-pressed="false">${icon('mute')}<span>声音关闭</span></button><button data-dialog="chapters" type="button">${icon('list')}<span>章节</span></button></div>
       <div class="reading-progress" aria-hidden="true"></div>
     </header>
     <nav class="side-nav" aria-label="叙事章节">${chapters.map(([id, label, title], index) => `<a href="#${id}" aria-label="${label}：${title}" ${index === 0 ? 'aria-current="location"' : ''}><span>${label} / ${title}</span><i></i></a>`).join('')}</nav>
@@ -62,8 +63,9 @@ export function introScene() {
 }
 
 export function dialogMarkup(key) {
+  if(/^demo-[0-5]$/.test(key))return workshopDemo(Number(key.at(-1)));
   if (key === 'chapters') return `<span class="technical-label">STORY INDEX</span><h2 id="dialog-title">章节</h2><ol class="chapter-list">${chapters.map(([id, label, title], index) => `<li><a href="#${id}"><b>${String(index + 1).padStart(2, '0')}</b><span>${label} · ${title}</span></a></li>`).join('')}</ol>`;
-  if (key === 'sources') return `<span class="technical-label">SOURCES & CREDITS</span><h2 id="dialog-title">资料与版权</h2><p>历史信息以馆藏、导赏和档案为据。M+ 馆藏招牌：森美餐厅捐赠，2013，© 森美餐厅有限公司。本站并未转载馆藏照片或音频。</p><p>街景与车窗画面为依据口述绘制的情境插画，牛形为数字复原。纸样和灯管工序为互动示意。</p><ul class="source-list">${Object.keys(sources).map(source => `<li>${link(source)}</li>`).join('')}</ul>`;
+  if (key === 'sources') return `<span class="technical-label">SOURCES & CREDITS</span><h2 id="dialog-title">资料与版权</h2><p>历史信息以馆藏、导赏和档案为据。M+ 馆藏招牌：森美餐厅捐赠，2013，© 森美餐厅有限公司。本站并未转载馆藏照片或音频。</p><p>街景与车窗画面为依据口述绘制的情境插画，牛形为数字复原。纸样和灯管工序为互动示意。</p><p>音乐选自 The Weeknd《<a href="https://music.apple.com/cn/album/6829122413?i=6829122414" target="_blank" rel="noopener noreferrer">Hong Kong</a>》，由 Apple Music 播放器提供。工坊与车窗音效由网页合成。</p><ul class="source-list">${Object.keys(sources).map(source => `<li>${link(source)}</li>`).join('')}</ul>`;
   if (key.startsWith('atlas-')) {
     const record = atlas[Number(key.split('-')[1])];
     return `<span class="technical-label">城市分镜 / ${record.kind}</span><h2 id="dialog-title">${record.name}</h2><p>${record.place} · ${record.date}</p><p>这块招牌来自独立档案，不是把不同街区的实物拼成同一条街。分镜中的字形为编辑式示意。</p><p>${link(record.source)}</p>`;

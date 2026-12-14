@@ -6,12 +6,18 @@ import {setLightCursor} from './light-cursor.js';
 import { icon } from './art.js';
 import { chapters } from './content.js';
 import { dialogMarkup, shell } from './scenes.js';
-import { clamp, ramp, save, state } from './state.js';
+import { clamp, ramp, save, state, resetStory } from './state.js';
 import {paintWorkshopLight} from './workshop-light.js';
 import { WorkshopScene } from './workshop.js';
 
 
 const byId = (id) => document.getElementById(id);
+const startsAtCover = !location.hash || location.hash==='#prologue';
+if(startsAtCover){
+  history.scrollRestoration='manual';
+  resetStory();
+  window.scrollTo(0,0);
+}
 byId('app').innerHTML = shell();
 setLightCursor();
 byId('origin').addEventListener('design-finished',event => {
@@ -37,7 +43,7 @@ byId('origin').addEventListener('design-edit',()=>{
   state.enteredWorkshop=false;
   save();syncAccess();
 });
-startFirstActCamera();
+const resetDrawing = startFirstActCamera();
 startPrologueCamera();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const audio = new AudioController();
@@ -117,9 +123,10 @@ function openDialog(key, trigger) {
 
 dialogue.addEventListener('close', () => {
   document.documentElement.classList.remove('dialog-open');
+  if(dialogue.dataset.kind.startsWith('demo-'))dialogContent.replaceChildren();
   dialogueTrigger?.focus({ preventScroll: true });
 });
-dialogue.addEventListener('click', event => { if (event.target === dialogue) dialogue.close(); });
+dialogue.addEventListener('click', event => { if (event.target === dialogue || event.target.closest('.demo-close')) dialogue.close(); });
 byId('dialog-close').addEventListener('click', () => dialogue.close());
 
 document.addEventListener('click', event => {
@@ -166,7 +173,7 @@ const updateMemory=memorySequence(audio);
 const [intro, origin, workshopSection, lighting, city] = sceneElements;
 
 const reading = document.querySelector('.reading-progress');
-let queued = false;
+let queued = false, leftCover = false;
 const set = (element, values) => Object.entries(values).forEach(([key, value]) => {
   element.style.setProperty('--' + key, typeof value === 'number' ? value.toFixed(4) : value);
 });
@@ -175,6 +182,19 @@ const within = (section, position) => clamp((position - section.offsetTop) / Mat
 function update() {
   queued = false;
   const y = window.scrollY;
+  // Only crossing back to the cover starts a fresh run. Scrolling back
+  // through any of the intermediate scenes is a review.
+  if(y>innerHeight*.5)leftCover=true;
+  if(leftCover && y<=1){
+    leftCover=false;
+    history.replaceState(null,'','#prologue');
+    resetStory();
+    resetDrawing();
+    workshop.reset();
+    for(const id of ['removed','missed','ending'])byId(id).hidden=true;
+    renderLighting();
+    syncAccess();
+  }
   const viewport = window.innerHeight;
   let current = 0;
   sceneElements.forEach((section, index) => { if (!section.hidden && y + Math.min(viewport * .36, 280) >= section.offsetTop) current = index; });
@@ -202,6 +222,7 @@ function update() {
     city.dataset.beat = String(progress < .3 ? 0 : progress < .69 ? 1 : 2);
   }
   if(!byId('epilogue').hidden)updateMemory();
+  else audio.setBus(null);
   const section=sceneElements[current];
   const length=section===workshopSection?workshop.panels[0].offsetHeight*workshop.panels.length:section.offsetHeight;
   const fraction=clamp((y-section.offsetTop)/Math.max(1,length-(current===sceneElements.length-1?viewport:0)));
@@ -215,7 +236,7 @@ addEventListener('scroll', schedule, { passive:true });
 addEventListener('resize', schedule);
 reduced.addEventListener('change', schedule);
 update();
-addEventListener('hashchange',()=>{if(byId(location.hash.slice(1))?.closest('[hidden]'))go(location.hash.slice(1),true);});
+addEventListener('hashchange',()=>{if(location.hash==='#prologue'||byId(location.hash.slice(1))?.closest('[hidden]'))go(location.hash.slice(1),true);});
 if (location.hash && byId(location.hash.slice(1))) {
   requestAnimationFrame(() => go(location.hash.slice(1), true));
 }

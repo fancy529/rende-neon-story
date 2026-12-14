@@ -345,12 +345,19 @@ export function passingSigns() {
   const ice = `<svg class="lp-passing-sign" aria-hidden="true" data-x=".80" data-y=".28" data-depth="8" data-size=".052" viewBox="-12 -12 82 168">
     ${signs([['冰|室',0,0,58,144,'jadeOld',-3,{frame:'rails',trim:'honey'},150]],'pass-ice')}
   </svg>`;
-  return fixtures.map(drawnFixture).join('') + ice;
+  const sammy=sammysPrologueMark().replace('class="lp-sammy-svg"',
+    'class="lp-passing-sign lp-street-cow" data-x=".572" data-y=".444" data-depth="24" data-size=".095" style="--sign-x:57.2%;--sign-y:44.4%;--sign-width:9.5%"')
+    .replaceAll('sammy-', 'street-sammy-');
+  return sammy + fixtures.map(drawnFixture).join('') + ice;
 }
 
 export function sammysPrologueMark(paper = false) {
   return `<svg class="lp-sammy-svg" viewBox="43 59 910 741" aria-hidden="true">
-    ${paper ? '' : '<g class="lp-cow-bracket" fill="none" stroke="#5b535e" stroke-width="5"><path d="M692 117L1136 30M710 137L1136 30l-128 125-201 22"/><path stroke-width="2" d="M341 155l691-119"/></g>'}
+    ${paper ? '' : `<g class="lp-cow-bracket" fill="none" stroke-linejoin="round">
+      <path d="M690 145H2210M664 422H2210M1160 422L1440 145M1310 145L1585 422M2155 105V465" stroke="#302e44" stroke-width="32"/>
+      <path d="M690 132H2210M664 410H2210M1160 410L1440 133M1310 132L1585 410M2144 105V465" stroke="#aa96ad" stroke-width="7"/>
+      <path d="M760 152H1210M704 428H1088" stroke="#f2bf93" stroke-width="5"/>
+    </g>`}
     <path class="lp-cow-board" d="${cowOutline}"/>
     <path class="lp-cow-line" d="${cowOutline}"/>
     <path class="lp-cow-line lp-cow-detail" d="${cowDetails}"/>

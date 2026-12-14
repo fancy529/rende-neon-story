@@ -118,8 +118,6 @@
 .torch {cursor:move}.bend-target {stroke:#b0afb5;stroke-width:2}
 .cutaway rect {stroke:#9ba9b8;stroke-width:2;fill:#262b33}
 .electrodes {stroke:#b5a192;stroke-width:6;transition:opacity .4s}
-.particles circle {animation:fill-gas .55s ease-out both}
-@keyframes fill-gas {from{opacity:0;transform:translateX(12px)}}
 .test-light {stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease-in-out}
 .board-4::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 28% at 65% 57%,#d3522842,transparent);opacity:0;transition:opacity .8s}
 .powered::before {opacity:1}.powered .test-light{stroke-dashoffset:0}
@@ -137,7 +135,7 @@
  .board-5 .assembly {transform:translate(-460px,-180px) scale(1.2)}
  .leg-comparison{inset-inline:3%;gap:5vw}.leg-comparison figure{width:42%}
 }
-@media(prefers-reduced-motion:reduce){.leg-comparison figure,.particles circle{animation:none}.test-light,.board-4::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.leg-comparison figure,.particles .drift{animation:none}.test-light,.board-4::before{transition:none}}
 .finished-sign {width:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .finished-sign .sign-part {stroke:#777780;stroke-width:5;transition:stroke .35s,filter .65s}
 .energized .finished-sign .sign-part {stroke:#fff3dd;filter:drop-shadow(0 0 4px #ffdcbe)}
@@ -285,12 +283,9 @@
 .gas-key span+span::before {background:#8ee3f4}
 .particles .air {fill:#f4d2ad}
 .particles .gas {fill:#8ee3f4}
-.particles g {transition:transform .67s var(--lag) ease-in-out,opacity .55s var(--lag)}
-.particles circle {animation:gas-drift 3s ease-in-out infinite alternate}
+.particles > g {transition:transform .18s ease-out,opacity .18s ease-out}
+.particles .drift {animation:gas-drift 3s ease-in-out infinite alternate}
 @keyframes gas-drift {from{transform:translate(-8px,5px)}to{transform:translate(8px,-6px)}}
-[data-seal="2"] .air,[data-seal="3"] .air,.craft-board:not([data-seal="3"]) .gas {opacity:0;transform:translateX(var(--exit))}
-[data-seal="3"] .gas {transition-delay:var(--lag)}
-[data-action=gas]:disabled {opacity:.6}
 .board-4 {background:#111218}
 .board-4 .craft-atmos {opacity:0;transition:opacity 1s}
 .board-4.powered .craft-atmos {opacity:.95}
@@ -315,7 +310,7 @@
   .board-0 .source-design {bottom:calc(100% + 3px)}
 }
 @media(prefers-reduced-motion:reduce){
-  .step-done .feedback,.step-done .feedback::before,.particles circle {animation:none}
+  .step-done .feedback,.step-done .feedback::before,.particles .drift {animation:none}
   .board-5 .assembly,.particles g,.paper-guide * {transition:none}
 }
 
@@ -332,4 +327,41 @@
   .board-0 .craft-copy .instructions {font-size:16px}
   .board-0 .source-design {left:0;bottom:calc(100% + 4px)}
   .paper-guide .sample-link {stroke-width:2.8}
+}
+
+/* The opening title, byline and invitation share the original typefaces. */
+.light-prologue .lp-shot-1 .lp-cover h1 {font-size:min(96px,25vw,17svh);line-height:1.22}
+.light-prologue .lp-shot-1 .lp-date {font-size:min(28px,6.35vw,5svh);line-height:1.45}
+.light-prologue .lp-shot-1 .lp-start {font-size:min(28px,7.25vw);line-height:1.45}
+.lp-shot-1 .lp-start svg {width:.95em;height:.95em}
+.lp-street-cow .lp-cow-line,.has-camera .lp-camera-pin>.lp-sammy>svg>.lp-cow-line {stroke-width:var(--cow-stroke,10px)}
+.lp-shot-3 .lp-cow-bracket {display:none}
+@media(max-width:700px){
+  .light-prologue .lp-shot-1 .lp-start {padding-inline:0}
+  .lp-illustration .lp-street-cow {width:19%;left:55%}
+}
+.tool-direction {fill:none;stroke:#ffdaa3;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.valve .tool-direction {stroke:#95eaff}
+.gas-grip:focus-visible {outline:2px solid #ffdda3;outline-offset:3px}
+.craft-tools .watch-demo {border:none;background:none;text-decoration:underline;text-underline-offset:.28em}
+.watch-demo span {display:inline-block;font-size:17px;vertical-align:middle;text-decoration:none}
+#story-dialog[data-kind^="demo-"] {
+  inset:0;margin:auto;width:min(480px,92vw);height:fit-content;max-height:90svh;border:1px solid #e2d4d237;
+  background:radial-gradient(ellipse at top left,#3c3344,transparent 75%),#181822;
+  color:#f4ecd9;border-radius:18px;box-shadow:0 12px 48px #0c07165c;
+  font:400 17px/1.65 var(--story-body);animation:ink-in .22s ease-out both
+}
+#story-dialog[data-kind^="demo-"] .dialog-inner {padding:28px}
+#story-dialog[data-kind^="demo-"] .technical-label {color:#ebc998}
+#app #story-dialog[data-kind^="demo-"] h2 {font-size:30px;line-height:1.35;margin:.5em 0}
+#story-dialog[data-kind^="demo-"] .icon-button {background:none;border:0;color:inherit}
+.demo-art {display:block;width:100%;background:radial-gradient(ellipse at 45% 10%,#40425f68,transparent 75%),#10111b;border-radius:10px}
+#story-dialog .demo-art+p {margin-top:15px}
+.demo-close {display:block;margin:18px auto 0;min-height:44px;padding:0 18px;border:0;border-radius:7px;background:#f5dda5;color:#282432;font:inherit}
+@media(max-width:680px){
+  .board-3 .craft-copy {width:72%}
+  .board-3:not(.step-done) .craft-copy .instructions {display:none}
+  .board-3 .craft-copy .feedback {min-height:3.4em}
+  .board-3 .craft-copy h2 {margin-bottom:4px}
+  .board-3 .gas-key {margin:.4em 0}
 }

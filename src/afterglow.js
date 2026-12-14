@@ -119,7 +119,7 @@ export function memorySequence(audio){
   }
   button.addEventListener('click',()=>{
     unlock();
-    audio.cue('glass');
+    audio.cue('bell');
     const removal=scenes[2];
     history.replaceState(null,'','#removed');
     removal.querySelector('h2').focus({preventScroll:true});
@@ -127,6 +127,7 @@ export function memorySequence(audio){
   });
 
   return function updateMemory(){
+    let ride=null;
     const height=window.innerHeight;
     for(const scene of scenes){
       if(scene.hidden)continue;
@@ -138,6 +139,7 @@ export function memorySequence(audio){
         const later=scene.id==='missed';
         // Same roadside positions on both trips. Only the second goes past the stop.
         const distance=later?ramp(t,.02,.8):ramp(t,.02,.84)*.51;
+        if(bounds.top<=height*.5 && bounds.bottom>height*.5)ride={distance,later};
         value('ride',reduced.matches?(distance<.35?0:distance>.74?1:.51):distance);
         if(!later)button.disabled=distance<.39;
         else {
@@ -156,5 +158,6 @@ export function memorySequence(audio){
         scene.querySelector('.last-words').inert=t<.8;
       }
     }
+    audio.setBus(ride);
   };
 }
