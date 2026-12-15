@@ -196,12 +196,39 @@ function makeCameraRenderer(canvas, images, placements) {
   };
 }
 
+function setupScrollCue(button) {
+  let timeout;
+  const dismiss = () => {
+    clearTimeout(timeout);
+    button.classList.remove('show-hint');
+    window.removeEventListener('scroll', dismiss);
+  };
+  const show = () => {
+    clearTimeout(timeout);
+    button.classList.add('show-hint');
+    window.addEventListener('scroll', dismiss, { passive: true });
+  };
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') show();
+  });
+  button.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') dismiss();
+  });
+  button.addEventListener('focus', show);
+  button.addEventListener('blur', dismiss);
+  button.addEventListener('click', () => {
+    show();
+    timeout = setTimeout(dismiss, 2400);
+  });
+}
+
 export async function startPrologueCamera() {
   const track = document.querySelector('.lp-approach');
   if (!track) return;
   const pin = track.querySelector('.lp-camera-pin');
   const shots = [...pin.querySelectorAll('.lp-shot')];
   const [first, second, third, fourth] = shots;
+  setupScrollCue(first.querySelector('.lp-scroll-cue'));
   const signs = [...pin.querySelectorAll('.lp-passing-sign')];
   const placements = new Float32Array(signs.flatMap(sign => {
     const {width,height} = sign.viewBox.baseVal;
