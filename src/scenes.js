@@ -48,7 +48,9 @@ function shotFooter(index) {
   return `
       <div class="lp-footer">
         ${index===2 ? '<span class="lp-credit">'+link('object','M+ 馆藏 2015.304')+'</span>' : ''}
-        ${next ? `<a class="lp-start" href="#${next[0]}">${['进入故事','寻找牛形招牌','一张草图'][index]} ${icon('down')}</a>` : ''}
+        ${index===0 ? `<button type="button" class="lp-start lp-scroll-cue" aria-label="进入故事" aria-describedby="lp-scroll-hint">
+          进入故事 ${icon('down')}<span id="lp-scroll-hint">向下滑动继续</span>
+        </button>` : next ? `<a class="lp-start" href="#${next[0]}">${index===1?'寻找牛形招牌':'一张草图'} ${icon('down')}</a>` : ''}
         <nav class="lp-reels" aria-label="序幕分镜">${prologueShots.map(([id, name], item) => `<a href="#${id}" aria-label="${item+1}：${name}" ${item === index ? 'aria-current="step"' : ''}>${String(item+1).padStart(2,'0')}</a>`).join('')}</nav>
       </div>
   `;
