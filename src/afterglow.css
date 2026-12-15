@@ -67,23 +67,96 @@
 #removed {height:205svh;--memory-copy:0}
 .ride {height:245svh;--sill:clamp(17%,148px,24%);--rail:clamp(25px,4vw,84px)}
 #missed {height:305svh;--memory-copy:0}
-.bus-shell {position:absolute;inset:0;background:
-  radial-gradient(ellipse 60% 47% at 40% 47%,#443c5a,#171625 84%),
-  #161422}
-.bus-window {position:absolute;inset:var(--sill) var(--rail);border:9px solid #10111b;box-shadow:0 0 0 2px #76768e,0 0 0 9px #36364a,0 12px 0 2px #797691;border-radius:clamp(25px,4.3vw,82px);overflow:hidden;isolation:isolate}
-.bus-window::after,.window-glint {position:absolute;content:"";inset:0;box-shadow:inset 0 0 65px 8px #131628b0;pointer-events:none}
-.window-glint {background:linear-gradient(113deg,transparent 54%,#a6c9ff1c 55%,transparent 69%),linear-gradient(72deg,transparent 18%,#f0c1e712 19%,transparent 26%),radial-gradient(ellipse 32% 2% at 25% 8%,#fffde071,transparent)}
+/* Carriage interior, shared by both journeys. Keep the glass centred on its opening. */
+.bus-shell {
+  position:absolute;inset:0;isolation:isolate;pointer-events:none;
+  background:
+    radial-gradient(ellipse 32% 16% at 82% var(--sill),#feaf9161,#e5659b28 40%,transparent),
+    radial-gradient(ellipse 37% 23% at 12% var(--sill),#768cef50,transparent),
+    radial-gradient(ellipse 38% 20% at 76% calc(100% - var(--sill)),#9b89ef52,transparent),
+    linear-gradient(176deg,#131324,#26243d 53%,#121224 90%);
+}
+.bus-shell::before {
+  content:"";position:absolute;bottom:0;left:0;width:100%;height:calc(2 * var(--sill));
+  z-index:1;mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse 12% 4% at 81% 53%,#ffdb86c7,#ff91684d 44%,transparent),
+    radial-gradient(ellipse 20% 10% at 79% 55%,#fb796380,transparent),
+    radial-gradient(ellipse 19% 16% at 70% 52%,#fb51935e,transparent),
+    radial-gradient(ellipse 30% 17% at 56% 52%,#617fff6e,transparent),
+    radial-gradient(ellipse 10% 6% at 46% 53%,#73deff70,transparent),
+    radial-gradient(ellipse 14% 13% at 13% 50%,#a377e447,transparent);
+}
+.bus-shell::after {
+  content:"";position:absolute;inset:0;z-index:3;
+  background:url('../assets/ui/prologue-grain.svg');mix-blend-mode:soft-light;opacity:.45;
+}
+.bus-window {
+  position:absolute;inset:var(--sill) var(--rail);border:9px solid #111224;
+  box-shadow:0 0 0 1.5px #aaa7d5a8,0 0 0 7px #33334d,0 -7px 0 1px #716884,0 10px 0 1px #8383a5,0 13px 9px #0c0c2155;
+  border-radius:clamp(25px,4.3vw,82px);overflow:hidden;isolation:isolate;
+}
+/* A hairline reflection on the glass follows the outside light past the passenger. */
+.bus-window::after,.window-glint {position:absolute;content:"";inset:0}
+.bus-window::after {
+  border-radius:inherit;box-shadow:inset 0 0 58px 10px #101127a1,inset 0 -2px 3px #bdb7eb61;
+  background:linear-gradient(180deg,#16152d55,transparent 19% 83%,#20204039);
+}
+.window-glint {
+  background:
+    radial-gradient(ellipse 19% 1.2% at 25% 7%,#fff6be7d,transparent),
+    radial-gradient(ellipse 22% 10% at 25% 6%,#ffab972d,transparent),
+    radial-gradient(ellipse 28% 18% at 80% 99%,#ffba853d,#ff67ba1c 39%,transparent),
+    radial-gradient(ellipse 28% 17% at 60% 101%,#7fafff37,transparent),
+    linear-gradient(114deg,transparent 57%,#c6caff14 58%,transparent 73%);
+}
+.window-glint::before {
+  content:"";position:absolute;inset:0;transform:translateX(calc((.5 - var(--ride,0)) * 35%));
+  background:radial-gradient(ellipse 12% 1.5% at 74% 99%,#ffecb4,transparent),
+    radial-gradient(ellipse 13% 7% at 78% 100%,#ffa99255,transparent),
+    radial-gradient(ellipse 21% 7% at 53% 100%,#8fe7fb39,transparent);
+}
 .grab-pole,.hanging-loop {position:absolute;z-index:1}
-.grab-pole {left:calc(var(--rail) + 2vw);top:0;bottom:calc(var(--sill) - 10px);width:clamp(12px,1.7vw,27px);background:linear-gradient(90deg,#161420,#775141 15%,#f5c37f 32%,#9b6555 48%,#423246 86%,#1f1b28);box-shadow:9px 0 22px #0f0d2333}
-.hanging-loop {right:16%;top:-4%;height:calc(var(--sill) + 9%);width:13px;transform:rotate(6deg);background:#242131;border-left:2px solid #8f7892}
-.hanging-loop::after {content:"";position:absolute;left:50%;top:92%;width:clamp(40px,5vw,78px);aspect-ratio:1.1;border:11px solid #383447;border-radius:50% 50% 36% 36%;box-shadow:inset 1px 2px #f9c296,0 3px #9f8393;transform:translateX(-50%)}
+.grab-pole {
+  left:calc(var(--rail) + 2vw);top:0;bottom:0;width:clamp(12px,1.6vw,29px);
+  background:
+    radial-gradient(ellipse 63% 22% at 77% 63%,#fff9bcdb,#ff949580 46%,transparent),
+    radial-gradient(ellipse 56% 29% at 15% 35%,#adcfff9c,transparent),
+    linear-gradient(90deg,#17182d,#656397 10%,#bcc1eb 16%,#716788 24%,#353350 48%,#735476 69%,#ffc78f 84%,#ed8591 90%,#38263e);
+  box-shadow:1px 0 #181729a3,5px 0 12px #100e2675,-4px 0 16px #9182f52b,2px 0 20px #ffa65c2e;
+}
+.grab-pole::before,.grab-pole::after {
+  content:"";position:absolute;left:-12%;width:124%;height:clamp(12px,2.8svh,31px);
+  border-radius:15% / 20%;box-shadow:0 1px 1px #131426,inset 0 1px #e0ddff91,inset 0 -3px #191729aa,0 5px 6px #16162e6b;
+  background:linear-gradient(90deg,#2c2c49,#a2a7d2 15%,#646784 28%,#35304b 58%,#af7781 81%,#f7bc95 88%,#3b334e);
+}
+.grab-pole::before {top:calc(var(--sill) - 15px)}
+.grab-pole::after {bottom:calc(var(--sill) - 15px)}
+.hanging-loop {
+  --anchor:var(--bar-height);
+  right:12.5%;top:var(--anchor);height:calc(var(--sill) - var(--anchor) + 1.5svh);
+  width:clamp(48px,min(7.6vw,13svh),132px);
+  transform-origin:50% 0;transform:rotate(calc(3deg + var(--sway,0)*1deg));
+  filter:drop-shadow(3px 5px 5px #18132569);
+}
+.hanging-loop::before {
+  content:"";position:absolute;inset:-2px 39.6% -1px;
+  background:linear-gradient(90deg,#201e36,#acb6f5 9%,#646281 19%,#363752 38%,#302d48 72%,#986880 90%,#efb38d);
+  border-inline:1px solid #2e2a40;
+}
+.hanging-loop::after {
+  content:"";position:absolute;left:33%;top:-4px;width:34%;height:clamp(8px,1.9svh,16px);border-radius:3px;
+  background:linear-gradient(90deg,#404261,#928fad 15%,#312c45 60%,#ab737e 89%,#ffd2a6);
+  box-shadow:0 3px 3px #15162e93,inset 0 -2px #292540;
+}
+.hanging-loop img {position:absolute;width:100%;height:auto;top:calc(100% - 1px)}
 .passing-blocks {position:absolute;inset:0;overflow:hidden;background:#211c36}
 .route-view {width:max(95vw,126svh);left:50%;top:50%;transform:translate(calc(60% - 207% * var(--ride,0)),-50%)}
 .route-view::before,.route-view::after {content:"";position:absolute;inset:0;background:url('../assets/backgrounds/avenue.webp') center/cover;filter:brightness(.72)}
 .route-view::before {right:95%;left:-148%;mask-image:linear-gradient(to left,transparent,black 4%)}
 .route-view::after {left:95%;right:-148%;transform:scaleX(-1);mask-image:linear-gradient(to left,transparent,black 4%)}
-.ride .night-frame::after {background:linear-gradient(#201f3099,transparent 26% 72%,#090918aa)}
-.ride .night-caption {bottom:calc(var(--sill) * .5);transform:translateY(50%);width:89%}
+.ride .night-frame::after {background:linear-gradient(#15152844,transparent 22% 80%,#09091866)}
+.ride .night-caption {left:calc(var(--rail) + 5.4vw);bottom:calc(var(--sill) * .5);transform:translateY(50%);width:81%}
 .ride .night-caption button {position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
 #app .ride .night-caption h2 {margin:0 0 7px}
 #ending {height:315svh;--archive:1;--first-line:0;--second-line:0;--title:0}
@@ -108,11 +181,16 @@
   #city .avenue {background-position:29% center}
   .balcony:not(.route-view) {left:63%;top:39%;width:163vw;mask-image:linear-gradient(transparent,#000 17% 82%,transparent)}
   .route-view {width:153vw;top:50%;bottom:auto;transform:translate(calc(66% - 207% * var(--ride,0)),-50%)}
-  .grab-pole {left:calc(var(--rail) + 6px)}
   .bus-window {background:linear-gradient(#222337 5%,#51506c 70%,#222536)}
   .passing-blocks {mask-image:linear-gradient(transparent,#000 16% 85%,transparent)}
-  .route-view {background:#242538}
-  .route-view img {mask-image:linear-gradient(transparent,#000 10% 94%,transparent)}
+  .window-glint::after {
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 24% 18% at 30% 85%,#fa729447,transparent),
+      radial-gradient(ellipse 24% 14% at 45% 86%,#566bfe57,transparent),
+      radial-gradient(ellipse 32% 19% at 77% 86%,#fc95623b,transparent);
+  }
+  .route-view img {mask-image:linear-gradient(transparent,#000 13% 88%,transparent)}
 
   .museum-object .landmark {width:65vw;max-width:47svh;left:50%;top:32%}
   #ending .night-caption {width:88%;bottom:7%}
@@ -121,16 +199,21 @@
 }
 @media(max-aspect-ratio:1/1),(max-width:860px),(max-height:615px) {
   .ride {--sill:clamp(19%,144px,26%)}
+  .grab-pole {left:calc(var(--rail) - 14px);width:clamp(10px,1.6vw,16px)}
+  .hanging-loop {--anchor:calc(var(--sill) - 3px);height:clamp(29px,5svh,56px);right:12%;width:clamp(48px,14vw,96px)}
   .ride .night-caption {inset:0 var(--gutter);width:auto;transform:none;pointer-events:none;
     display:grid;grid-template-rows:var(--sill) 1fr var(--sill);align-items:center;justify-items:center;text-align:center}
   #app .ride .night-caption h2 {margin:var(--bar-height) 0 8px;font-size:clamp(24px,6.8vw,36px);line-height:1.2}
-  .ride .night-caption p {grid-row:3;max-width:29em;font-size:16px}
+  .ride .night-caption p {grid-row:3;max-width:29em;font-size:16px;line-height:1.55;padding-inline:calc(var(--rail) + 9px - var(--gutter));text-wrap:balance}
+  .ride .night-caption p span {white-space:nowrap}
   #ride-home .night-caption p {margin-bottom:52px}
   .ride .night-caption button {top:auto;bottom:calc(var(--sill) * .5 - 58px);right:50%;transform:translateX(50%);white-space:nowrap}
   .ride .night-caption button:enabled {pointer-events:auto}
 }
 @media(max-height:520px) and (orientation:landscape) {
-  .ride {--sill:26%}
+  .ride {--sill:max(26svh,calc(var(--bar-height) + 43px))}
+  .balcony.route-view .landmark {width:min(27%,43svh,calc((100svh - 2 * var(--sill) - 30px) * 1.2))}
+  .hanging-loop {--anchor:var(--bar-height);height:calc(var(--sill) - var(--bar-height) + 1.4svh);width:12svh;right:11%}
   #app .ride .night-caption h2 {font-size:22px}
   #ride-home .night-caption p {margin:0 132px 0 0;font-size:14px;text-align:left}
   .ride .night-caption button {right:0;bottom:calc(var(--sill) * .5);transform:translateY(50%)}
