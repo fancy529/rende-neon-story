@@ -8,9 +8,9 @@ export class AudioController {
   constructor(song){
     this.song=song;
     song.volume=.34;
-    this.onHide=()=>{if(document.hidden)this.stopTorch()};
-    document.addEventListener('visibilitychange',this.onHide);
-    window.addEventListener('blur',()=>this.stopTorch());
+    const liftTools=()=>{this.stopPencil();this.stopTorch()};
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)liftTools()});
+    window.addEventListener('blur',liftTools);
   }
 
   playSong(){
@@ -26,6 +26,7 @@ export class AudioController {
     this.enabled=!this.enabled;
     if(!this.enabled){
       this.song.pause();
+      this.stopPencil();
       this.stopTorch();
       if(this.master)this.master.gain.setTargetAtTime(0,this.context.currentTime,.015);
       this.setBus(this.ride);
@@ -36,6 +37,7 @@ export class AudioController {
     try {
       if(!this.master)this.setup();
       this.context.resume().catch(()=>{});
+      this.loadGraphite();
       this.master.gain.setTargetAtTime(.42,this.context.currentTime,.04);
       this.setScene(this.scene);
       this.setBus(this.ride);
@@ -74,7 +76,7 @@ export class AudioController {
 
   setScene(scene){
     this.scene=scene;
-    if(scene!==2)this.stopTorch();
+    if(scene!==2){this.stopPencil();this.stopTorch()}
     if(!this.wind)return;
     const t=this.context.currentTime;
     this.wind.hz.setTargetAtTime([510,110,280,420,650,145][scene]??290,t,.5);
@@ -100,6 +102,56 @@ export class AudioController {
     if(!previous||previous.later!==later)return;
     if(previous.distance<.42&&d>=.42&&!later)this.rustle(1250,.76,.22);
     if(Math.floor(previous.distance*12)<Math.floor(d*12))this.tone(117,46,.14,.075);
+  }
+
+  // A crossfaded loop of close-miked graphite strokes. Only fetch it on sound opt-in.
+  async loadGraphite(){
+    if(this.graphite||this.loadingGraphite)return;
+    this.loadingGraphite=true;
+    try {
+      const response=await fetch('./assets/audio/graphite.wav');
+      if(response.ok)this.graphite=await this.context.decodeAudioData(await response.arrayBuffer());
+    }catch{ /* Keep music and other effects available if the sample is offline. */ }
+    finally{this.loadingGraphite=false}
+  }
+
+  drawPencil(advance){
+    if(!this.graphite||!advance||document.hidden)return;
+    const c=this.context,t=c.currentTime;
+    // One voice per stroke. Let the hand pause without relying on a pointerup event.
+    if(!this.pencil||t-this.pencil.last>.17){
+      const source=c.createBufferSource(),amp=c.createGain();
+      source.buffer=this.graphite;
+      source.loop=true;
+      amp.gain.value=0;
+      source.connect(amp).connect(this.master);
+      source.onended=()=>{
+        amp.disconnect();
+        if(this.pencil?.source===source)this.pencil=null;
+      };
+      source.start(t,Math.random()*this.graphite.duration);
+      this.pencil={source,gain:amp.gain,last:t-.02,speed:.35};
+    }
+    const pen=this.pencil;
+    const elapsed=Math.max(.005,t-pen.last);
+    const pace=Math.min(1,advance/elapsed);
+    pen.speed+=(pace-pen.speed)*(1-Math.exp(-elapsed/.035));
+    pen.last=t;
+    pen.source.playbackRate.setTargetAtTime(.79+.39*pen.speed,t,.035);
+    pen.gain.cancelScheduledValues(t);
+    pen.gain.setTargetAtTime(.29+.52*Math.sqrt(pen.speed),t,.008);
+    pen.gain.setTargetAtTime(0,t+.043,.018);
+    // Each move renews the stop time. The loop cannot run indefinitely at rest.
+    pen.source.stop(t+.17);
+  }
+
+  stopPencil(){
+    if(!this.pencil)return;
+    const {source,gain}=this.pencil,t=this.context.currentTime;
+    this.pencil=null;
+    gain.cancelScheduledValues(t);
+    gain.setTargetAtTime(0,t,.009);
+    source.stop(t+.055);
   }
 
   // A gas torch is one sustained jet. Let its pressure build on ignition,
@@ -190,16 +242,16 @@ export class AudioController {
     source.connect(band);
     this.play(source,band,seconds,level,delay);
   }
-  tool(kind,progress){
+  tool(kind,progress,advance){
     if(!this.enabled||!this.master)return;
     const t=this.context.currentTime;
+    if(kind==='pencil')this.drawPencil(advance);
     if(t-this.lastTool<.065)return;
     this.lastTool=t;
     if(t-this.lastPulse>.23){
       navigator.vibrate?.(7);
       this.lastPulse=t;
     }
-    if(kind==='pencil')this.rustle(2900+Math.random()*950,.13,.16);
     if(kind==='bend')this.tone(680-progress*270,640-progress*270,.25,.041);
     if(kind==='seal')this.rustle(930,.18,.18);
     if(kind==='pump')this.rustle(900-progress*570,.32,.32);
@@ -212,7 +264,7 @@ export class AudioController {
     switch(kind){
       case 'bell':this.tone(938,938,.68,.21);this.tone(784,784,1,.21,.19);break;
       case 'power':this.rustle(1280,.09,.43);this.tone(123,61,.81,.19,.04);break;
-      case 'paper':this.rustle(1800,.3,.16);break;
+      case 'paper':break; // The last stroke is the sound of the pencil lifting.
       case 'heated':break; // The torch release already supplies the sound.
       case 'seal':this.tone(550,210,.17,.22);this.rustle(1510,.1,.27);break;
       case 'vacuum':this.tone(225,74,.32,.22);this.rustle(530,.25,.33);break;

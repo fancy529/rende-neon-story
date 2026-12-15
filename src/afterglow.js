@@ -24,7 +24,7 @@ function busWindow(later){
       <div class="window-glint"></div>
     </div>
     <div class="grab-pole" aria-hidden="true"></div>
-    <div class="hanging-loop" aria-hidden="true"></div>
+    <div class="hanging-loop" aria-hidden="true"><img src="./assets/ui/carriage-handle.svg" alt="" width="144" height="148"></div>
   </div>`;
 }
 
@@ -66,7 +66,7 @@ export function nightScenes(){
       <div class="night-frame">${busWindow(false)}
         <div class="night-caption">
           <h2>看见它，就知道快到了</h2>
-          <p>对于住在这里的人来说，看见这头牛，就知道离家不远了。</p>
+          <p>对于住在这里的人来说，<span>看见这头牛，就知道离家不远了。</span></p>
           <button id="alight" type="button" disabled>准备下车</button>
         </div>
       </div>
@@ -82,7 +82,7 @@ export function nightScenes(){
     <article class="memory ride" id="missed" hidden>
       <div class="night-frame">${busWindow(true)}
         <div class="night-caption"><h2>这一次，坐过站了</h2>
-          <p>有些在这里住了几十年的街坊，竟然坐过了站。</p>
+          <p><span>有些在这里住了几十年的街坊，</span>竟然坐过了站。</p>
         </div>
       </div>
     </article>
@@ -141,6 +141,9 @@ export function memorySequence(audio){
         const distance=later?ramp(t,.02,.8):ramp(t,.02,.84)*.51;
         if(bounds.top<=height*.5 && bounds.bottom>height*.5)ride={distance,later};
         value('ride',reduced.matches?(distance<.35?0:distance>.74?1:.51):distance);
+        // Small pendulum movement while passing the station, still at either end.
+        const travel=later?distance:distance/.51;
+        value('sway',reduced.matches?0:3.7*Math.sin(Math.PI*travel)*Math.sin(21*distance));
         if(!later)button.disabled=distance<.39;
         else {
           value('memory-copy',ramp(t,.8,.92));

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 144 148" fill="none">
+  <defs>
+    <!-- One continuous moulded handle. The light catches the inside bevel as well as the outside edge. -->
+    <path id="rim" d="M72 37C62 37 55 42 49 51L20 98C11 114 17 126 34 127Q72 130 110 127C127 126 133 114 124 98L95 51C89 42 82 37 72 37Z"/>
+    <linearGradient id="edge" x1="0" y1=".1" x2=".89" y2=".75">
+      <stop stop-color="#efe3fd"/><stop offset=".21" stop-color="#879cf3"/>
+      <stop offset=".46" stop-color="#c786aa"/><stop offset=".83" stop-color="#ffd288"/><stop offset="1" stop-color="#ff849b"/>
+    </linearGradient>
+    <linearGradient id="resin" x1="0" y1=".28" x2="1" y2=".6">
+      <stop stop-color="#52598e"/><stop offset=".13" stop-color="#9fa3da"/><stop offset=".24" stop-color="#7173a4"/>
+      <stop offset=".46" stop-color="#44446b"/><stop offset=".68" stop-color="#664e71"/><stop offset=".86" stop-color="#bb7689"/><stop offset="1" stop-color="#fbad85"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#15132e"/><stop offset=".34" stop-color="#392839" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#775389" stop-opacity=".1"/><stop offset="1" stop-color="#201d42" stop-opacity=".93"/>
+    </linearGradient>
+    <linearGradient id="grip" x1="0" x2="0" y1="115" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fdd5cb"/><stop offset=".18" stop-color="#a793bc"/><stop offset=".51" stop-color="#5e5984"/>
+      <stop offset=".82" stop-color="#322f53"/><stop offset="1" stop-color="#936d87"/>
+    </linearGradient>
+    <linearGradient id="buckle">
+      <stop stop-color="#4e4d73"/><stop offset=".09" stop-color="#b5bdff"/><stop offset=".17" stop-color="#7778a0"/>
+      <stop offset=".4" stop-color="#484761"/><stop offset=".77" stop-color="#363145"/><stop offset=".91" stop-color="#ae778d"/><stop offset="1" stop-color="#ffd39c"/>
+    </linearGradient>
+    <radialGradient id="pin" cx=".28" cy=".19" r=".88">
+      <stop stop-color="#ffffde"/><stop offset=".28" stop-color="#c79aab"/><stop offset=".67" stop-color="#63546d"/><stop offset=".93" stop-color="#29273d"/><stop offset="1" stop-color="#d88688"/>
+    </radialGradient>
+    <radialGradient id="glint">
+      <stop stop-color="#fff5a9"/><stop offset=".27" stop-color="#ffb886" stop-opacity=".83"/><stop offset="1" stop-color="#ff89a6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="tooth">
+      <feTurbulence baseFrequency=".79" numOctaves="3" seed="15" type="fractalNoise"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <use xlink:href="#rim" stroke="#19192e" stroke-width="24" transform="translate(0 5)"/>
+    <use xlink:href="#rim" stroke="url(#edge)" stroke-width="23" transform="translate(0 3)"/>
+    <use xlink:href="#rim" stroke="#282640" stroke-width="21"/>
+    <use xlink:href="#rim" stroke="url(#resin)" stroke-width="19"/>
+    <use xlink:href="#rim" stroke="url(#shade)" stroke-width="18"/>
+    <path d="M29 115Q72 118 115 115Q122 126 114 138Q72 142 30 138Q22 127 29 115" fill="url(#grip)" stroke="#37314e" stroke-width="1.5"/>
+    <path d="M28 117Q72 120 116 117M29 138Q72 142 115 138" stroke="url(#edge)" opacity=".88"/>
+    <path d="M25 114Q20 111 29 97L53 57M91 58L117 100Q123 111 118 115" stroke="#322844" stroke-width="2.4" opacity=".73"/>
+    <path d="M10 113Q8 104 16 93L45 46M100 44L130 94Q144 118 123 131" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M11 109L41 54M104 53L132 102M50 119L106 118" stroke="#ffcf96" filter="url(#soft)" opacity=".72" stroke-width="6"/>
+    <path d="M14 105Q15 101 19 95L42 57M106 57L129 97" stroke="#fff4da" opacity=".78" stroke-width="1.5"/>
+    <use xlink:href="#rim" stroke="white" stroke-width="23" filter="url(#tooth)" opacity=".25"/>
+  </g>
+  <!-- The doubled strap wraps around the sleeve. -->
+  <rect x="48" y="23" width="48" height="27" rx="9" fill="url(#buckle)" stroke="#363248" stroke-width="2"/>
+  <path d="M57 1V33Q57 42 63 43H81Q87 42 87 33V1" fill="#292a45" stroke="#1f2037" stroke-width="1.8"/>
+  <path d="M59 0V32Q59 40 65 41H79Q85 40 85 32V0" fill="url(#buckle)" opacity=".71"/>
+  <path d="M59 0V32Q59 41 65 41H79Q85 41 85 32V0" stroke="url(#edge)"/>
+  <path d="M63 0V32Q63 36 67 36H77Q81 36 81 32V0" stroke="#ddddff" opacity=".55" stroke-dasharray="1.8 2.1"/>
+  <circle cx="72" cy="19" r="6.8" fill="url(#pin)" stroke="#2f263d" stroke-width="2"/>
+  <ellipse cx="116" cy="75" rx="12" ry="32" fill="url(#glint)" transform="rotate(-31 116 75)" opacity=".86"/>
+  <ellipse cx="93" cy="118" rx="36" ry="8" fill="url(#glint)" opacity=".72"/>
+</svg>

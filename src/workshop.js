@@ -131,9 +131,15 @@ export class WorkshopScene {
       svg.addEventListener('pointercancel',e=>this.release(e,false));
       svg.addEventListener('lostpointercapture',e=>this.release(e,false));
     });
-    new IntersectionObserver(([entry])=>{
-      if(!entry.isIntersecting)this.audio.stopTorch();
-    }).observe(this.panels[1]);
+    const tools=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(entry.isIntersecting)continue;
+        if(entry.target===this.panels[0])this.audio.stopPencil();
+        else this.audio.stopTorch();
+      }
+    });
+    tools.observe(this.panels[0]);
+    tools.observe(this.panels[1]);
     const gas=this.panels[3];
     gas.addEventListener('keydown',e=>{
       if(!e.target.closest('.gas-grip')||this.drag||state.seal===3)return;
@@ -153,6 +159,7 @@ export class WorkshopScene {
     this.panels.forEach((_,i)=>this.render(i));
   }
   reset(){
+    this.audio.stopPencil();
     this.audio.stopTorch();
     if(this.drag){
       const {svg,id}=this.drag;
@@ -383,12 +390,13 @@ export class WorkshopScene {
       return;
     }
     const after=[state.trace,state.heat,state.bend,this.gasProgress][i];
-    if(before!==after)this.audio.tool(['pencil','torch','bend',['seal','pump','fill'][state.seal]][i],after);
+    if(before!==after)this.audio.tool(['pencil','torch','bend',['seal','pump','fill'][state.seal]][i],after,after-before);
     this.render(i);
   }
   release(e,drop){
     const drag=this.drag;if(!drag||e.pointerId!==drag.id)return;
     this.drag=null;
+    if(drag.i===0)this.audio.stopPencil();
     if(drag.i===1)this.audio.stopTorch();
     if(drag.i===5){
       drag.svg.querySelector('.assembly').classList.remove('fitting');

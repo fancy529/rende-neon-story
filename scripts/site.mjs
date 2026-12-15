@@ -20,7 +20,7 @@ if (mode === 'build') {
   await cp(resolve(root, 'public'), dist, { recursive: true });
   console.log('Static site built in dist/');
 } else {
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.m4a':'audio/mp4' };
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.m4a':'audio/mp4', '.wav':'audio/wav' };
   const flag = process.argv.indexOf('--port');
   const port = Number(flag < 0 ? process.env.PORT || 5173 : process.argv[flag + 1]);
   const directory = mode === 'preview' ? dist : root;
