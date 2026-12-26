@@ -102,7 +102,8 @@ export function sizeGasTools(board){
   const w=board.clientWidth,h=board.clientHeight;
   if(!w||!h)return;
   const unit=Math.min(clamp(w/1366,.66,1.4),h/720);
-  const scale={x:1366*unit/w,y:768*unit/h};
+  const box=board.querySelector('.craft-art').viewBox.baseVal;
+  const scale={x:box.width*unit/w,y:box.height*unit/h};
   // Counter the non-uniform SVG scale so particles stay round on tall phones.
   for(const dot of board.querySelectorAll('.particles circle')){
     const x=dot.cx.baseVal.value,y=dot.cy.baseVal.value;

@@ -275,7 +275,9 @@ export async function startPrologueCamera() {
     const p = Math.max(0,Math.min(1,distance/Math.max(1,travel)));
     const exit = Math.max(0,Math.min(1,(distance-travel)/height));
     const ratio = Math.min(devicePixelRatio,2,2200/Math.max(width,height));
-    const w = Math.round(width*ratio), h = Math.round(height*ratio);
+    const portrait=width<=height;
+    const lensHeight=canvas.clientHeight || height;
+    const w = Math.round(width*ratio), h = Math.round(lensHeight*ratio);
     if (!holding && p === last && exit === lastExit && canvas.width === w && canvas.height === h) return;
     last = p;
     lastExit = exit;
@@ -299,19 +301,19 @@ export async function startPrologueCamera() {
     // Same camera projection as streetView, including portrait cropping.
     // The bridge occludes the distant sign naturally until the SVG takes over.
     const [cx,cy,depth,span]=placements;
-    const scaleX=Math.max(width,height*16/9), scaleY=scaleX*9/16;
+    const scaleX=Math.max(width,lensHeight*16/9), scaleY=scaleX*9/16;
     const turn=ease(.03,.5,q), close=ease(.09,.56,q), settle=ease(.78,.97,q);
     const z=Math.min(walk,5);
     const u=.522+((cx-.522)*depth-.82*.085*z)/(depth-z)-.82*.010*z;
     const v=.79+((cy-.79)*depth)/(depth-z)+1.458*.006*z;
     const base=scaleX*span/3.8*depth/(depth-z);
     const compact=height<=620 && width>height;
-    const closeSize=base+(Math.min(width*.83,height*.79)-base)*close;
+    const closeSize=base+(Math.min(width*.83,height*(compact ? .62 : .79))-base)*close;
     const draftSize=compact?Math.min(width*.39,height*.63):Math.min(width*.76,height*.61);
     const size=closeSize+(draftSize-closeSize)*settle;
     cow.style.width=size+'px';
     cow.style.left=width*(.5-(compact ? .23 : 0)*settle)+scaleX*(u-.5)*(1-turn)+'px';
-    cow.style.top=height*(.41+(compact ? .08 : -.01)*settle)+(height*.09+scaleY*(v-.5))*(1-turn)+'px';
+    cow.style.top=height*(.41+(compact ? .08 : -.01)*settle)+(height*(portrait ? .05 : .09)+scaleY*(v-.5))*(1-turn)+'px';
     cow.style.opacity=harbour>=.94?1:0;
     cow.style.transform='translate(-50%,-50%)';
     cow.style.setProperty('--cow-stroke',(10-4.4*close)+'px');
