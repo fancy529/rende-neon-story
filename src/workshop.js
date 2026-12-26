@@ -1,3 +1,4 @@
+import {fitWorkshop,upright} from './portrait-workshop.js';
 import {gasTools,drawGas,gasMotion,sizeGasTools} from './gas-tools.js';
 import {glass, attachGlass} from './workshop-glass.js';
 import {clamp, state, save, craftCompletion} from './state.js';
@@ -21,7 +22,9 @@ const results=[
   ['招牌组装完成','牛形轮廓和中英文店名已装好，该去街头点亮它了。']
 ];
 const labels=['牛形轮廓','英文店名','中文店名'];
-const positions=[[405,126,.31],[373,357,.45],[385,432,.61]];
+const desktopParts=[[405,126,.31],[373,357,.45],[385,432,.61]];
+const phoneParts=[[366,100,.34],[316,337,.53],[288,401,.78]];
+const partPose=j=>(upright.matches?phoneParts:desktopParts)[j];
 const target=[745,219,.54];
 function pose([x,y,k]){return `translate(${x} ${y}) scale(${k})`;}
 function stageArt(i) {
@@ -151,7 +154,15 @@ export class WorkshopScene {
       this.render(3);
       if(this.gasProgress>.99)this.finishGas(true);
     });
-    new ResizeObserver(()=>sizeGasTools(gas)).observe(gas);
+    const sheets=new ResizeObserver(entries=>{
+      for(const {target} of entries){
+        const i=this.panels.indexOf(target);
+        fitWorkshop(target,i,boards[i][3]);
+        if(i===3)sizeGasTools(gas);
+        if(i===2 || i===5)this.render(i);
+      }
+    });
+    this.panels.slice(1).forEach(el=>sheets.observe(el));
     this.refreshDesign();
     const layout=new ResizeObserver(()=>this.alignPaperGuide());
     layout.observe(this.panels[0]);
@@ -196,10 +207,11 @@ export class WorkshopScene {
     const a=onGuide(board.querySelector('.source-leg')), b=onGuide(board.querySelector('.tracing'));
     const middle=(a.x+b.x)/2;
     guide.querySelector('.sample-link').setAttribute('d',`M${a.x} ${a.y} C${middle} ${a.y} ${middle} ${b.y} ${b.x} ${b.y}`);
+    const inlet=upright.matches?1366*.90:1104;
     const join=Math.min(715,end.y+35);
-    guide.querySelector('.lead').setAttribute('d',`M${end.x} ${end.y} H1104 V${join}`);
+    guide.querySelector('.lead').setAttribute('d',`M${end.x} ${end.y} H${inlet} V${join}`);
     const radius=Math.min(30,Math.max(11,board.clientWidth/1366*24))*1366/board.clientWidth;
-    guide.querySelector('.inlet').setAttribute('d',`M1103 ${join} Q1103 746 ${1104-radius} 763 V770 H${1104+radius} V763 Q1105 746 1105 ${join}Z`);
+    guide.querySelector('.inlet').setAttribute('d',`M${inlet-1} ${join} Q${inlet-1} 746 ${inlet-radius} 763 V770 H${inlet+radius} V763 Q${inlet+1} 746 ${inlet+1} ${join}Z`);
   }
   render(i){
     const el=this.panels[i];
@@ -234,7 +246,8 @@ export class WorkshopScene {
       const angle=state.bend*Math.PI/2;
       const x=443+30*Math.sin(angle),y=545+30*(1-Math.cos(angle));
       const end=[x+124*Math.cos(angle),y+124*Math.sin(angle)];
-      const d=`M181 -1V515Q181 545 211 545H443 ${angle?'A30 30 0 0 1 '+x+' '+y:''} L${end.join(' ')}`;
+      const start=upright.matches?q('.craft-art').viewBox.baseVal.y-2:-1;
+      const d=`M181 ${start}V515Q181 545 211 545H443 ${angle?'A30 30 0 0 1 '+x+' '+y:''} L${end.join(' ')}`;
       q('.bend-glass').querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
       q('.bend-join').style.visibility=state.bend===1?'visible':'hidden';
       q('.bend-end').setAttribute('transform',`translate(${end.join(' ')})`);
@@ -252,17 +265,18 @@ export class WorkshopScene {
       const ghosts=this.parts.map((part,j)=>`<g transform="${pose(target)}" class="socket ${installed.includes(j)?'fitted':''}">${part}</g>`).join('');
       q('.assembly').innerHTML='<rect x="738" y="230" width="540" height="433" rx="12" class="backplate"/>'+ghosts+this.parts.map((part,j)=>{
         const done=installed.includes(j);
-        return `<g transform="${pose(done?target:positions[j])}" class="${done?'mounted':'piece grab'}" data-piece="${j}">${part}</g>`;
+        return `<g transform="${pose(done?target:partPose(j))}" class="${done?'mounted':'piece grab'}" data-piece="${j}">${part}</g>`;
       }).join('');
       for(const piece of el.querySelectorAll('.piece')){
         const box=piece.getBBox();
         const hit=document.createElementNS('http://www.w3.org/2000/svg','rect');
-        for(const [key,v] of Object.entries({x:box.x-10,y:box.y-10,width:box.width+20,height:box.height+20,fill:'transparent',stroke:'none'}))hit.setAttribute(key,v);
+        const extra=upright.matches ? Math.max(10,(44*1020/el.clientWidth/partPose(Number(piece.dataset.piece))[2]-box.height)/2) : 10;
+        for(const [key,v] of Object.entries({x:box.x-10,y:box.y-extra,width:box.width+20,height:box.height+extra*2,fill:'transparent',stroke:'none'}))hit.setAttribute(key,v);
         piece.prepend(hit);
       }
       for(const piece of el.querySelectorAll('.piece')){
         const j=Number(piece.dataset.piece);
-        const box=piece.getBBox(), [x,y,k]=positions[j];
+        const box=piece.getBBox(), [x,y,k]=partPose(j);
         q('.assembly').insertAdjacentHTML('beforeend',`<text class="piece-caption" x="${x+k*(box.x+box.width/2)}" y="${y+k*box.y-8}">0${j+1}　${labels[j]}</text>`);
       }
       const next=labels.findIndex((_,j)=>!installed.includes(j));
@@ -366,7 +380,7 @@ export class WorkshopScene {
     if(i===0){
       const path=svg.querySelector('.tracing'),pt=this.point(e,path),len=path.getTotalLength();
       if(drag.pencilOffset){pt.x-=drag.pencilOffset.x;pt.y-=drag.pencilOffset.y;}
-      let best=state.trace,distance=19;
+      let best=state.trace,distance=upright.matches?30:19;
       for(let n=Math.floor(best*400);n<=Math.min(400,Math.ceil(state.trace*400)+85);n++){
         const sample=path.getPointAtLength(len*n/400),gap=Math.hypot(pt.x-sample.x,pt.y-sample.y);
         if(gap<distance){best=n/400;distance=gap;}
@@ -384,7 +398,7 @@ export class WorkshopScene {
     }else if(i===3){
       this.gasProgress=gasMotion(drag,p);
     }else if(i===5){
-      const j=Number(grip.dataset.piece),[x,y,k]=positions[j];
+      const j=Number(grip.dataset.piece),[x,y,k]=partPose(j);
       drag.offset=[x+p.x-start.x,y+p.y-start.y,k];
       grip.setAttribute('transform',pose(drag.offset));
       return;
@@ -400,10 +414,10 @@ export class WorkshopScene {
     if(drag.i===1)this.audio.stopTorch();
     if(drag.i===5){
       drag.svg.querySelector('.assembly').classList.remove('fitting');
-      const j=Number(drag.grip.dataset.piece),[x,y]=drag.offset??positions[j];
+      const j=Number(drag.grip.dataset.piece),[x,y]=drag.offset??partPose(j);
       const box=drag.grip.getBBox();
-      const delta=positions[j][2]-target[2];
-      if(drop && Math.hypot(x-target[0]+delta*(box.x+box.width/2),y-target[1]+delta*(box.y+box.height/2))<80)this.install(j);
+      const delta=partPose(j)[2]-target[2];
+      if(drop && Math.hypot(x-target[0]+delta*(box.x+box.width/2),y-target[1]+delta*(box.y+box.height/2))<(upright.matches?112:80))this.install(j);
       else this.render(5);
     }
     if(drag.i===3){

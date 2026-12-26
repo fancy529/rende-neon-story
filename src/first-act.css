@@ -303,8 +303,6 @@
 .board-5.step-done .assembly {transform:translate(-300px,-98px) scale(1.19)}
 .board-5.step-done .assembly .mounted {stroke:#dfe6ea;stroke-width:6}
 @media(max-width:680px){
-  .board-5 .assembly {transform:translate(-514px,58px) scale(1.4,.62)}
-  .board-5.step-done .assembly {transform:translate(-1060px,-54px) scale(1.74,.71)}
   .board-5 .assembly .piece-caption {font-size:25px}
   .board-5 .craft-copy {width:89%;bottom:1%}
   .board-3 .craft-copy {width:73%}

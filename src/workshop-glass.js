@@ -60,7 +60,8 @@ function paintSurface(group, atlas, boardWidth, boardHeight) {
   const target = group.querySelector('.paint');
   // Keep a round section on narrow displays even though the artboard is stretched.
   const ratio = Math.min(window.devicePixelRatio || 1, 1.45, 1800/boardWidth);
-  const sx = boardWidth/1366*ratio, sy = boardHeight/768*ratio;
+  const boxUnits=group.ownerSVGElement.viewBox.baseVal;
+  const sx = boardWidth/boxUnits.width*ratio, sy = boardHeight/boxUnits.height*ratio;
   const wallRadius = Math.min(30,Math.max(11,boardWidth/1366*24))*ratio;
   const band = material === 'cold' ? 25 : centre;
   const radius = wallRadius*band/24;
@@ -125,6 +126,6 @@ export function attachGlass(board) {
     else schedule();
   },{rootMargin:'50% 0px'}).observe(board);
   new ResizeObserver(schedule).observe(board);
-  const moving=board.querySelector('.bend-glass .wall');
+  const moving=board.querySelector('.bend-glass .wall,.route .wall');
   if(moving)new MutationObserver(schedule).observe(moving,{attributes:true,attributeFilter:['d']});
 }
