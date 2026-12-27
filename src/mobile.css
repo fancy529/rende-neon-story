@@ -56,15 +56,9 @@
   .board-3 .gas-key {margin:6px 0}
   .board-3:not(.step-done) .instructions {display:none}
   .board-3 .craft-copy .feedback {font-size:16px;min-height:3em}
-  .board-5 .assembly {transform:none}
-  .board-5.step-done .assembly {transform-origin:1008px 446px}
-  .board-5 .route {opacity:.25}
-  .board-5 .assembly :is(.mounted,.piece,.socket) {stroke-width:7}
-  .board-5 .assembly .piece {stroke-width:9}
   .night-caption,.night-caption p {text-wrap:pretty}
   .ride .night-caption p {text-wrap:pretty;padding:0 8px}
   #city .avenue {background-position:47% center;transform:scale(calc(1 + .19*var(--spread,0)))}
-  #lighting .install-sign {width:min(77vw,50svh);top:39%}
   .balcony:not(.route-view) {width:min(184vw,148svh);top:41%}
   .route-view {width:min(174vw,144svh)}
   .ride .night-caption button {bottom:max(10px,env(safe-area-inset-bottom),calc(var(--sill)*.5 - 56px))}
@@ -90,9 +84,6 @@
 @media (max-aspect-ratio:1/1) {
   .board-2 .craft-label,.board-5 .craft-label {left:15%}
   .form-handle:focus {outline:none}
-  .board-5 .assembly .piece-caption {font-size:34px}
-  .board-5 .assembly .piece>rect {pointer-events:all}
-  .board-5.step-done .assembly {transform:translate(-178px,-43px) scale(1.33)}
   .board-2 .craft-tools [data-action=redo],.board-5 .craft-tools [data-action=redo] {border:none;text-decoration:underline;text-underline-offset:4px;padding-inline:1px}
   .board-2 .craft-tools button,.board-5 .craft-tools button {font-size:14px;padding-inline:5px}
   .board-2 .craft-tools [data-action=next],.board-5 .craft-tools [data-action=next]{padding-inline:12px}
@@ -165,11 +156,7 @@
   .board-4 .craft-copy {top:20%;bottom:auto;left:5%;width:77%}
   .board-4 .craft-tools {margin-left:20%}
   .board-5 .craft-copy {width:30%;bottom:6%}
-  .board-5 .assembly {transform:translate(48px,38px) scale(.91)}
-  .board-5.step-done .assembly {transform:translate(-154px,-45px) scale(1.1)}
-  .board-5 .assembly .piece-caption {font-size:23px}
   .board-5 .craft-tools button {font-size:12px;padding-inline:4px}
-  #lighting .install-sign {top:52%;left:72%;width:min(42vw,69svh)}
   #lighting .night-caption {width:46%;bottom:12%}
   .night-caption small,.night-caption aside,#ending aside {font-size:12px;line-height:1.4}
   .night-caption h2,.night-caption button {margin:6px 0}
@@ -186,4 +173,18 @@
   .form-end summary {padding:0}
   .form-end .form-next {min-height:34px}
   .leg-comparison figure figcaption {font-size:11px}
+}
+
+@media(max-aspect-ratio:1/1){
+  #workshop .tube-stage .craft-board .craft-copy {left:7%;width:86%;top:max(16%,calc(var(--bar-height) + 44px));bottom:auto}
+  .tube-stage .craft-copy p.instructions {max-width:25em}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #workshop .tube-stage .craft-board .craft-copy {left:5%;top:25%;width:35%;bottom:auto}
+  .tube-stage .board-4 .craft-tools {margin-left:0}
+  .tube-stage .craft-tools button {padding-inline:5px}
+}
+@media(min-aspect-ratio:1/1) and (min-height:561px) and (max-height:740px){
+  .tube-stage .craft-board:not(.step-done) .craft-copy,.tube-stage .board-4.step-done .craft-copy {width:60%;top:17%}
+  .tube-stage .craft-board .craft-copy p.instructions {max-width:34em}
 }

@@ -1,12 +1,10 @@
 import {atlas, link} from './content.js';
-import {signParts} from './cow-study.js';
+import {historicalSection,museumTransition} from './history.js';
+import {streetMount} from './street-mount.js';
 import {clamp,ramp} from './state.js';
 
 function landmark(){
-  const parts=signParts((1-.53)/.60);
-  return `<div class="landmark"><svg viewBox="35 45 940 775" fill="none" aria-label="森美餐厅牛形招牌数字复原" role="img">
-    ${parts.map((part,i)=>`<g class="sign-part part-${i}">${part}</g>`).join('')}
-  </svg></div>`;
+  return '<div class="landmark" aria-label="森美餐厅牛形招牌数字复原" role="img"></div>';
 }
 
 function balcony(ride=false,missing=false){
@@ -31,9 +29,7 @@ function busWindow(later){
 export function nightScenes(){
   return `<section id="lighting" class="scene night-plate">
     <div class="night-frame">
-      <div class="avenue"></div>
-      <div class="lamp-spill"></div>
-      <div class="install-sign" role="img" aria-label="挂在皇后大道西的森美餐厅牛形招牌"></div>
+      ${streetMount()}
       <div class="night-caption">
         <small>第三幕　／　香港 · 皇后大道西</small>
         <h2 tabindex="-1">今晚，认得它了。</h2>
@@ -97,7 +93,12 @@ export function nightScenes(){
             ${link('object','M+ 馆藏 2015.304')}　${link('audio','叶凤仪口述')}　${link('removal','拆卸记录')}
           </aside>
         </div>
-        <div class="last-words">
+      </div>
+    </article>
+    ${historicalSection()}
+    <article id="finale" class="memory" hidden>
+      <div class="night-frame">
+        <div class="last-words" inert>
           <p>最初，它只是想让人认出一家店。</p>
           <p>后来，它成了人们认得回家路的方式。</p>
           <h2>认得</h2>
@@ -115,6 +116,7 @@ export function memorySequence(audio){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   function unlock(){
     for(const scene of scenes.slice(2)) scene.hidden=false;
+    document.getElementById('history').hidden=false;
     footer.hidden=false;
   }
   button.addEventListener('click',()=>{
@@ -153,12 +155,16 @@ export function memorySequence(audio){
         value('landmark',1-ramp(t,.05,.62));
         value('memory-copy',ramp(t,.48,.76));
       }else if(scene.id==='ending'){
-        value('archive',1-ramp(t,.25,.48));
-        value('first-line',ramp(t,.49,.61));
-        value('second-line',ramp(t,.62,.74));
-        value('title',ramp(t,.77,.92));
-        scene.querySelector('.night-caption').inert=t>.42;
-        scene.querySelector('.last-words').inert=t<.8;
+        value('museum-caption',1-ramp(t,.18,.55));
+        value('museum-light',1-ramp(t,.25,.78));
+        value('archive',1-ramp(t,.58,1));
+        museumTransition(scene,t,reduced.matches);
+        scene.querySelector('.night-caption').inert=t>.53;
+      }else if(scene.id==='finale'){
+        value('first-line',ramp(t,0,.25));
+        value('second-line',ramp(t,.26,.49));
+        value('title',ramp(t,.51,.77));
+        scene.querySelector('.last-words').inert=t<.62;
       }
     }
     audio.setBus(ride);

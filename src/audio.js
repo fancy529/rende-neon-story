@@ -269,6 +269,11 @@ export class AudioController {
       case 'seal':this.tone(550,210,.17,.22);this.rustle(1510,.1,.27);break;
       case 'vacuum':this.tone(225,74,.32,.22);this.rustle(530,.25,.33);break;
       case 'fill':this.rustle(3400,.63,.17);this.tone(410,320,.09,.13,.15);break;
+      case 'clip':
+        this.rustle(2890,.044,.24);
+        this.tone(1730,1090,.052,.095,.012);
+        this.tone(472,290,.078,.14,.029);
+        break;
       case 'glass':this.tone(1320,1290,.34,.14);this.tone(2070,2020,.27,.055,.02);break;
     }
   }

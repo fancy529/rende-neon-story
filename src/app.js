@@ -22,10 +22,10 @@ byId('app').innerHTML = shell();
 setLightCursor();
 byId('origin').addEventListener('design-finished',event => {
   if(state.legs!==event.detail.legs){
-    for(const id of ['removed','missed','ending'])byId(id).hidden=true;
+    for(const id of ['removed','missed','ending','history','finale'])byId(id).hidden=true;
     state.trace=state.heat=state.bend=state.seal=0;
     state.tested=state.lit=false;
-    state.modules=[];
+    state.clips=[];
     state.craftIndex=0;
     workshop.torchX=workshop.torchY=undefined;
   }
@@ -85,6 +85,7 @@ function syncChapterLinks(root){
 function syncAccess(){
   const sectionWasHidden=workshop.section.hidden;
   workshop.section.hidden=!state.enteredWorkshop;
+  workshop.bench.pin.parentElement.hidden=state.craftIndex<4;
   workshop.panels.forEach((el,i)=>{
     const opening=sectionWasHidden || el.hidden;
     el.hidden=i>state.craftIndex;
@@ -98,7 +99,7 @@ function syncAccess(){
   document.querySelector('.site-footer').hidden=locked || byId('ending').hidden;
   syncChapterLinks(document);
 }
-byId('workshop').addEventListener('craft-access',syncAccess);
+byId('workshop').addEventListener('craft-access',()=>{syncAccess();renderLighting();workshop.bench.update();});
 byId('workshop').addEventListener('craft-next',event=>{
   const target=event.detail;
   history.replaceState(null,'','#'+target);
@@ -125,6 +126,9 @@ function openDialog(key, trigger) {
 dialogue.addEventListener('close', () => {
   document.documentElement.classList.remove('dialog-open');
   if(dialogue.dataset.kind.startsWith('demo-'))dialogContent.replaceChildren();
+  if(dialogue.dataset.kind==='demo-5' && !workshop.panels[5].hidden){
+    workshop.panels[5].scrollIntoView({behavior:'instant',block:'start'});
+  }
   dialogueTrigger?.focus({ preventScroll: true });
 });
 dialogue.addEventListener('click', event => { if (event.target === dialogue || event.target.closest('.demo-close')) dialogue.close(); });
@@ -225,10 +229,11 @@ function update() {
     resetStory();
     resetDrawing();
     workshop.reset();
-    for(const id of ['removed','missed','ending'])byId(id).hidden=true;
+    for(const id of ['removed','missed','ending','history','finale'])byId(id).hidden=true;
     renderLighting();
     syncAccess();
   }
+  if(!workshop.section.hidden && state.craftIndex>=4)workshop.bench.update();
   const viewport = window.innerHeight;
   let current = 0;
   sceneElements.forEach((section, index) => { if (!section.hidden && y + Math.min(viewport * .36, 280) >= section.offsetTop) current = index; });

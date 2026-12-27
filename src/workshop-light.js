@@ -4,8 +4,6 @@ const fields = [
   [[667,222,390,84,-.1,'#7e7dc4'],[716,207,215,44,-.16,'#c784ac'],[742,204,121,24,-.20,'#dfa998']],
   [[383,586,382,77,.14,'#718acb'],[404,594,268,49,.17,'#b083ca'],[435,596,142,20,.19,'#f4b991']],
   [[863,263,430,88,-.08,'#497baa'],[910,253,251,58,-.12,'#71b7b2'],[947,243,141,31,-.17,'#a9a0cd']],
-  [[878,494,510,90,-.15,'#6758c6'],[912,481,310,50,-.18,'#ac66ad'],[930,475,190,23,-.19,'#e2a58d']],
-  [[985,646,460,91,-.17,'#6875b8'],[1010,636,310,54,-.2,'#9c77ac'],[1061,621,168,31,-.27,'#cba88a']]
 ];
 
 function haze(ctx,x,y,rx,ry,tilt,color,opacity){
@@ -26,6 +24,7 @@ function haze(ctx,x,y,rx,ry,tilt,color,opacity){
 
 export function paintWorkshopLight(board,i){
   const canvas=board.querySelector('.craft-atmos');
+  if(!canvas || i>=4)return;
   if(canvas.width===1120)return;
   canvas.width=1120;
   canvas.height=630;
@@ -40,7 +39,7 @@ export function paintWorkshopLight(board,i){
   const swatches=fields[i];
   // Light grazing the bench opens a coloured plane underneath the diagram.
   if(i>0){
-    const floor=[0,790,220,980,810,1050][i];
+    const floor=[0,790,220,980][i];
     haze(ctx,floor,787,900,138,-.045,swatches[0][5],.43);
     haze(ctx,floor+140,766,530,56,-.085,swatches[1][5],.54);
     haze(ctx,floor+218,750,246,23,-.095,swatches[2][5],.46);
