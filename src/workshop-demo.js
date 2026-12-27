@@ -1,7 +1,6 @@
 // These illustrations have their own SVG timeline. Nothing here dispatches
 // pointer events or updates the reader's working drawing.
-import {signParts,legShape} from './cow-study.js';
-import {frontLegStroke} from './prologue-art.js';
+import {foreleg} from './sign.js';
 import {state} from './state.js';
 
 const cue='<circle r="13" fill="#ffe5b92e" stroke="#ffe1ab" stroke-width="1.4"/><circle r="4" fill="#fff2d7" stroke="none"/>';
@@ -25,7 +24,7 @@ function example(i){
   if(i===0){
     const ratio=(state.legs-30)/65;
     const scale=144/(59+206*(.53+.60*ratio));
-    const leg=legShape('M710 487 '+frontLegStroke,ratio).replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g,(_,x,y)=>
+    const leg=foreleg(ratio).replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g,(_,x,y)=>
       (179+(x-697)*scale)+' '+(28+(y-487)*scale));
     return ['沿线描画','按住笔尖，沿虚线绕过牛蹄，画到另一端。中途松手可以从笔尖接着画。',
       `<path d="${leg}" ${dashes}/><path d="${leg}" pathLength="1" stroke-dasharray="1" stroke="#fff0ce" stroke-width="3" fill="none">${ink('stroke-dashoffset',1,0)}</path>
@@ -42,14 +41,17 @@ function example(i){
       <path ${tube}>${ink('d','M75 49H210Q224 49 238 49L319 49',target)}</path><g>${motion('319 49','238 158')}${cue}</g>`];
   }
   if(i===3)return gasExample();
-  if(i===4)return ['接通电源','轻点一次「接通电源」，观察光怎样沿着玻璃管流动。',
-    `<path d="M50 47H370" ${tube}/><path d="M50 47H370" pathLength="1" stroke-dasharray="1" stroke-width="15" stroke-linecap="round" stroke="#ffe9b1" style="filter:drop-shadow(0 0 10px #fc6b8a)">${ink('stroke-dashoffset',1,0)}</path>
-    <rect x="150" y="108" width="120" height="44" rx="7" stroke="#c9bca5" fill="none"/><text x="210" y="136" fill="#eee2c7" text-anchor="middle">接通电源</text>
-    <g transform="translate(252 137)"><g>${ink('opacity',1,0)}${cue}</g></g>`];
-  const parts=signParts((state.legs-30)/65), j=parts.findIndex((_,i)=>!state.modules.includes(i));
-  return ['对准底板','按住'+['牛形轮廓','英文店名','中文店名'][j]+'，拖到右侧相同的虚线轮廓上，贴合后松手。',
-   `<g fill="none" stroke-width="9"><g transform="translate(217 15) scale(.19)" stroke="#a29bac" stroke-dasharray="16 14">${parts.join('')}</g>
-    <g stroke="#ffe4b5">${motion('14 15','217 15')}<g transform="scale(.19)">${parts[j]}</g><g transform="translate(89 ${[43,64,87][j]})">${cue}</g></g></g>`];
+  // Present exactly the same cut of glass and clamp locations as the large view.
+  const leg=document.querySelector('.work-glass .wall');
+  const box=leg.getBBox(),k=Math.min(290/box.height,116/box.width);
+  const sample=leg.getAttribute('d').replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g,(_,x,y)=>
+    (210-(y-box.y-box.height/2)*k)+' '+(91+(x-box.x-box.width/2)*k));
+  const idle=`<path d="${sample}" ${tube}/><path d="${sample}" fill="none" stroke="#e4e7fa" stroke-width="1.6" transform="translate(0 -6)"/>`;
+  if(i===4)return ['接通电源','轻点「接通电源」，观察整根玻璃管同时亮起。',idle+
+    `<path d="${sample}" fill="none" stroke="#FFF7E8" stroke-width="12" style="filter:drop-shadow(0 0 9px #fff7e8)"><animate attributeName="opacity" values="0;0;1;.91;.91;0" keyTimes="0;.28;.3133;.425;.89;1" dur="3.6s" repeatCount="indefinite"/></path><g transform="translate(355 169)"><text x="-82" y="4" fill="#fff7e8">接通电源</text>${cue}</g>`];
+  const clips=[.15,.5,.85];
+  return ['扣紧管夹','沿管壁滑过三枚夹片，或逐个轻按，让夹片扣住灯管。', idle+
+    clips.map(t=>`<g><animateMotion path="${sample}" rotate="auto" keyPoints="${t};${t}" keyTimes="0;1" calcMode="linear" dur="3.6s" repeatCount="indefinite"/><rect x="-6" y="-16" width="12" height="30" rx="2" fill="#584840"/><g transform="translate(0 -13)"><rect x="-5" width="10" height="26" rx="2" fill="#e7bf90"><animateTransform attributeName="transform" type="rotate" values="132;132;0;0" keyTimes="0;${.15+.62*t};${.215+.62*t};1" dur="3.6s" repeatCount="indefinite"/></rect></g></g>`).join("")+`<g><animateMotion path="${sample}" keyPoints="0;0;1;1" calcMode="linear" ${time}/>${cue}</g>`];
 }
 
 export function workshopDemo(i){

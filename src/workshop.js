@@ -2,31 +2,27 @@ import {fitWorkshop,upright} from './portrait-workshop.js';
 import {gasTools,drawGas,gasMotion,sizeGasTools} from './gas-tools.js';
 import {glass, attachGlass} from './workshop-glass.js';
 import {clamp, state, save, craftCompletion} from './state.js';
-import {cowOutline,frontLegStroke} from './prologue-art.js';
-import {legShape, signParts} from './cow-study.js';
+import {cowOutline} from './prologue-art.js';
+import {legShape} from './cow-study.js';
+import {TubeBench} from './tube-bench.js';
+import {foreleg,updateSigns} from './sign.js';
 
 const boards = [
   ['绘制纸样','把线条变成灯管','取第一幕牛稿的前腿，放大成纸样。从笔尖起沿虚线向下，绕过牛蹄，再向上收笔。','M-4 131H1074Q1104 131 1104 161V769'],
   ['局部加热','让玻璃软下来','按住喷灯手柄，沿管壁向左扫到第二道刻痕。看火尖经过的地方如何由青灰变成橙红。','M1104 -1V162Q1104 192 1074 192H211Q181 192 181 222V769'],
   ['弯折灯管','一根玻璃管，一双手','向下拖动玻璃管末端，让软化的转角贴合虚线纸样。','M181 -1V515Q181 545 211 545H443Q473 545 473 575V769'],
   ['封装、抽气与充气','走进灯管内部','先封接两端电极，从排气口抽走空气，再充入低压气体。','M473 -1V240Q473 270 503 270H1134Q1164 270 1164 300V769'],
-  ['灯管试亮','光从哪里来？','接通电源，观察填充气体放电时，这段玻璃管怎样亮起来。','M1164 -1V418Q1164 448 1134 448H251Q221 448 221 478V769'],
-  ['招牌组装','让每一笔光各归其位','把牛形、中英文店名分别拖到虚线底板上。装好后，去街头点亮整块招牌。','M221 -1V150Q221 180 251 180H402'],
+  ['灯管试亮','光从哪里来？','接通电源，观察填充气体放电时，这段玻璃管怎样亮起来。',''],
+  ['固定灯管','把灯管扣紧','沿着玻璃管滑动，或逐个按下金属管夹，把它固定在底板上。',''],
 ];
 const results=[
   ['纸样描好了','牛蹄的转折已经标在纸上，可以按这段轮廓准备玻璃管。'],
   ['玻璃软化了','两道刻痕之间已受热，可以趁柔软时弯出转角。'],
   ['转角对齐了','弯好的玻璃管贴合了纸样，接下来要封上电极。'],
   ['低压气体已充入','电极已封接，空气已抽出。这段玻璃管可以试亮了。'],
-  ['这段灯管亮了','电流通过管内气体，光沿着刚才弯出的转角亮起。'],
-  ['招牌组装完成','牛形轮廓和中英文店名已装好，该去街头点亮它了。']
+  ['这段灯管亮了','气体放电，整根灯管亮起暖白色的光。接下来，断电安装。'],
+  ['灯管已固定','刚才弯出的这段玻璃管，正是牛的前腿。去街头看看它亮起来的样子。']
 ];
-const labels=['牛形轮廓','英文店名','中文店名'];
-const desktopParts=[[405,126,.31],[373,357,.45],[385,432,.61]];
-const phoneParts=[[366,100,.34],[316,337,.53],[288,401,.78]];
-const partPose=j=>(upright.matches?phoneParts:desktopParts)[j];
-const target=[745,219,.54];
-function pose([x,y,k]){return `translate(${x} ${y}) scale(${k})`;}
 function stageArt(i) {
   switch(i){
     case 0:return `
@@ -86,10 +82,6 @@ function stageArt(i) {
           }).join('')).join('')}
         </g>
       </g>${gasTools()}`;
-    case 4:return `<defs><mask id="discharge-reveal" maskUnits="userSpaceOnUse" x="-280" y="-280" width="1926" height="1328">
-      <path class="test-light" pathLength="1" d="${boards[i][3]}"/></mask></defs>
-      <g class="discharge" mask="url(#discharge-reveal)">${glass(boards[i][3],'lit-paint','lit')}</g>`;
-    default:return '<g class="assembly"></g>';
   }
 }
 function controls(i){
@@ -106,10 +98,10 @@ export class WorkshopScene {
 
     section.className='craft';
     section.innerHTML=boards.map(([label,title,body,path],i)=>`<article class="craft-board board-${i}" id="craft-${i+1}" aria-label="${label}">
-      <canvas class="craft-atmos" aria-hidden="true"></canvas>
+      ${i<4?`<canvas class="craft-atmos" aria-hidden="true"></canvas>
       <svg class="craft-art" viewBox="${i===0?'556 418 285 425':'0 0 1366 768'}" preserveAspectRatio="${i===0?'xMidYMid meet':'none'}" aria-label="${label}操作区">
         ${i<1||i===2?'':glass(path,'route')}${stageArt(i)}
-      </svg>${i===0?`<svg class="paper-guide" viewBox="0 0 1366 768" preserveAspectRatio="none" aria-hidden="true">
+      </svg>`:''}${i===0?`<svg class="paper-guide" viewBox="0 0 1366 768" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="paper-glass"><stop stop-color="#7b869b"/><stop offset=".24" stop-color="#bbcbd8"/><stop offset=".5" stop-color="#313543"/><stop offset=".82" stop-color="#74697e"/><stop offset="1" stop-color="#b5c1ce"/></linearGradient></defs>
         <path class="sample-link"/><path class="lead" pathLength="1"/><path class="inlet" fill="url(#paper-glass)" stroke="none"/></svg>`:''}<div class="craft-label">第二幕　／　一双手　 <b>0${i+1}</b>　${label}</div>
       <div class="craft-copy">${i===0?'<figure class="source-design"><svg viewBox="35 45 940 775" aria-label="第一幕牛形设计稿，深色实线标出前腿"><path class="source-outline"/><path class="source-leg"/></svg><figcaption>牛形设计稿 · 前腿取样</figcaption></figure>':''}<h2 tabindex="-1">${title}</h2><p class="instructions">${body}</p>
@@ -117,11 +109,13 @@ export class WorkshopScene {
         ${i===1?'<small class="heat-reading"></small>':''}
         <p class="feedback" role="status"></p><div class="craft-tools">${controls(i)}${i!==4?'<button data-action="redo" hidden>重做本步</button>':''}<button data-action="next">${i===5?'前往街道':'下一道工序'} →</button></div></div></article>`).join('');
     this.panels=[...section.querySelectorAll('article')];
+    this.bench=new TubeBench(this);
     this.panels.forEach((el,i)=>{
       el.addEventListener('click',e=>{
         const action=e.target.closest('button')?.dataset.action;
         if(action)this.action(i,action);
       });
+      if(i>=4)return;
       attachGlass(el);
       const svg=el.querySelector('svg');
       // On touchscreens a grip drag belongs to the tool; the rest of the sheet can scroll.
@@ -159,10 +153,10 @@ export class WorkshopScene {
         const i=this.panels.indexOf(target);
         fitWorkshop(target,i,boards[i][3]);
         if(i===3)sizeGasTools(gas);
-        if(i===2 || i===5)this.render(i);
+        if(i===2)this.render(i);
       }
     });
-    this.panels.slice(1).forEach(el=>sheets.observe(el));
+    this.panels.slice(1,4).forEach(el=>sheets.observe(el));
     this.refreshDesign();
     const layout=new ResizeObserver(()=>this.alignPaperGuide());
     layout.observe(this.panels[0]);
@@ -179,20 +173,18 @@ export class WorkshopScene {
     }
     this.torchX=this.torchY=undefined;
     this.gasProgress=0;
-    this.panels[5].querySelector('.assembly').classList.remove('fitting');
     this.refreshDesign();
     this.panels.forEach((_,i)=>this.render(i));
   }
   refreshDesign(){
     const amount=state.design?(state.legs-30)/65:(1-.53)/.60;
     const shape=legShape(cowOutline,amount);
-    const leg=legShape('M710 487 '+frontLegStroke,amount);
+    const leg=foreleg(amount);
     const board=this.panels[0];
     board.querySelector('.source-outline').setAttribute('d',shape);
     board.querySelectorAll('.template,.tracing,.trace-hit,.source-leg').forEach(p=>p.setAttribute('d',leg));
-    this.parts=signParts(amount);
-    const street=document.querySelector('.install-sign');
-    if(street)street.innerHTML='<svg viewBox="35 45 940 775" class="finished-sign">'+this.parts.map((part,j)=>`<g class="sign-part part-${j}">${part}</g>`).join('')+'</svg>';
+    this.bench.design(amount);
+    updateSigns(amount);
     this.render(0);this.render(5);
     this.alignPaperGuide();
   }
@@ -256,37 +248,20 @@ export class WorkshopScene {
       caption=drawGas(el,state.seal,this.gasProgress);
     }else if(i===4){
       el.classList.toggle('powered',state.tested);
+      this.bench.sync();
       const btn=q('[data-action="power"]');
       btn.textContent=state.tested?'断开电源':'接通电源';
       btn.setAttribute('aria-pressed',state.tested);
       caption=state.tested?'通电中 · 这段灯管已亮起。':'电源断开 · 观察管壁，按下开关试亮。';
     }else{
-      const installed=state.modules;
-      const ghosts=this.parts.map((part,j)=>`<g transform="${pose(target)}" class="socket ${installed.includes(j)?'fitted':''}">${part}</g>`).join('');
-      q('.assembly').innerHTML='<rect x="738" y="230" width="540" height="433" rx="12" class="backplate"/>'+ghosts+this.parts.map((part,j)=>{
-        const done=installed.includes(j);
-        return `<g transform="${pose(done?target:partPose(j))}" class="${done?'mounted':'piece grab'}" data-piece="${j}">${part}</g>`;
-      }).join('');
-      for(const piece of el.querySelectorAll('.piece')){
-        const box=piece.getBBox();
-        const hit=document.createElementNS('http://www.w3.org/2000/svg','rect');
-        const extra=upright.matches ? Math.max(10,(44*1020/el.clientWidth/partPose(Number(piece.dataset.piece))[2]-box.height)/2) : 10;
-        for(const [key,v] of Object.entries({x:box.x-10,y:box.y-extra,width:box.width+20,height:box.height+extra*2,fill:'transparent',stroke:'none'}))hit.setAttribute(key,v);
-        piece.prepend(hit);
-      }
-      for(const piece of el.querySelectorAll('.piece')){
-        const j=Number(piece.dataset.piece);
-        const box=piece.getBBox(), [x,y,k]=partPose(j);
-        q('.assembly').insertAdjacentHTML('beforeend',`<text class="piece-caption" x="${x+k*(box.x+box.width/2)}" y="${y+k*box.y-8}">0${j+1}　${labels[j]}</text>`);
-      }
-      const next=labels.findIndex((_,j)=>!installed.includes(j));
-      caption=installed.length===3?'三件已就位 · 去街头点亮整块招牌。':`已装 ${installed.length} / 3 · 可将${labels[next]}拖向对应的虚线。`;
+      this.bench.sync();
+      caption=this.bench.busy?'管夹已扣紧':state.clips.length?'还剩'+(3-state.clips.length)+'枚管夹。':'从任意一枚管夹开始。';
     }
-    const done=craftCompletion(state)[i];
+    const done=craftCompletion(state)[i] && !(i===5 && this.bench.busy);
     el.classList.toggle('step-done',done);
     const redo=q('[data-action="redo"]');
-    if(redo)redo.hidden=![state.trace,state.heat,state.bend,state.seal||this.gasProgress,0,state.modules.length][i];
-    q('.watch-demo').hidden=done;
+    if(redo)redo.hidden=![state.trace,state.heat,state.bend,state.seal||this.gasProgress,0,state.clips.length][i];
+    q('.watch-demo').hidden=done || (i===5 && this.bench.busy);
     const next=q('[data-action="next"]');
     next.hidden=!done;
     next.textContent=i===5?'去街头点亮 →':'下一道工序 →';
@@ -301,7 +276,7 @@ export class WorkshopScene {
     this.section.dispatchEvent(new Event('craft-access'));
   }
   advance(i){
-    if(!craftCompletion(state)[i] || i>state.craftIndex)return;
+    if(!craftCompletion(state)[i] || i>state.craftIndex || (i===5 && this.bench.busy))return;
     this.unlockNext(i);
     const target=i===5?'lighting':'craft-'+(i+2);
     this.section.dispatchEvent(new CustomEvent('craft-next',{detail:target}));
@@ -311,7 +286,10 @@ export class WorkshopScene {
     if(action==='next')return this.advance(i);
     const wasDone=craftCompletion(state)[i];
     if(action==='redo'){
-      if(i===5)state.modules=[];
+      if(i===5){
+        state.clips=[];state.lit=false;
+        this.bench.resetPull();
+      }
       else state[['trace','heat','bend','seal'][i]]=0;
       if(i===3)this.gasProgress=0;
       if(i===1)this.torchX=this.torchY=undefined;
@@ -338,11 +316,6 @@ export class WorkshopScene {
       panel.querySelector(focus).focus({preventScroll:true});
     }
   }
-  install(j){
-    if(j<0||state.modules.includes(j))return;
-    state.modules.push(j);this.render(5);save();this.audio.cue('glass');
-    if(state.modules.length===3)this.unlockNext(5);
-  }
   point(e,svg){
     return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
   }
@@ -351,7 +324,7 @@ export class WorkshopScene {
     if(!grip||this.drag||e.button!==0||!state.enteredWorkshop||i>state.craftIndex)return;
     if([state.trace,state.heat,state.bend][i]===1)return;
     const svg=e.currentTarget;
-    this.drag={id:e.pointerId,i,svg,grip,start:this.point(e,i===5?svg.querySelector('.assembly'):svg)};
+    this.drag={id:e.pointerId,i,svg,grip,start:this.point(e,svg)};
     if(i===3){
       this.drag.scale=sizeGasTools(this.panels[3]);
       this.drag.amount=this.gasProgress;
@@ -359,10 +332,6 @@ export class WorkshopScene {
     if(i===0 && grip.classList.contains('pen')){
       const line=svg.querySelector('.tracing'), tip=line.getPointAtLength(line.getTotalLength()*state.trace);
       this.drag.pencilOffset={x:this.drag.start.x-tip.x,y:this.drag.start.y-tip.y};
-    }
-    if(i===5){
-      svg.querySelector('.assembly').classList.add('fitting');
-      svg.querySelectorAll('.socket')[Number(grip.dataset.piece)].classList.add('receiving');
     }
     if(i===1){
       this.drag.tip=[this.torchX??790-420*state.heat,this.torchY??192];
@@ -375,7 +344,7 @@ export class WorkshopScene {
   move(e){
     const drag=this.drag;
     if(!drag||drag.id!==e.pointerId)return;
-    const {svg,i,grip,start}=drag,p=this.point(e,i===5?svg.querySelector('.assembly'):svg);
+    const {svg,i,grip,start}=drag,p=this.point(e,svg);
     const before=[state.trace,state.heat,state.bend,this.gasProgress][i];
     if(i===0){
       const path=svg.querySelector('.tracing'),pt=this.point(e,path),len=path.getTotalLength();
@@ -397,11 +366,6 @@ export class WorkshopScene {
       if(state.bend>.92)state.bend=1;
     }else if(i===3){
       this.gasProgress=gasMotion(drag,p);
-    }else if(i===5){
-      const j=Number(grip.dataset.piece),[x,y,k]=partPose(j);
-      drag.offset=[x+p.x-start.x,y+p.y-start.y,k];
-      grip.setAttribute('transform',pose(drag.offset));
-      return;
     }
     const after=[state.trace,state.heat,state.bend,this.gasProgress][i];
     if(before!==after)this.audio.tool(['pencil','torch','bend',['seal','pump','fill'][state.seal]][i],after,after-before);
@@ -412,14 +376,6 @@ export class WorkshopScene {
     this.drag=null;
     if(drag.i===0)this.audio.stopPencil();
     if(drag.i===1)this.audio.stopTorch();
-    if(drag.i===5){
-      drag.svg.querySelector('.assembly').classList.remove('fitting');
-      const j=Number(drag.grip.dataset.piece),[x,y]=drag.offset??partPose(j);
-      const box=drag.grip.getBBox();
-      const delta=partPose(j)[2]-target[2];
-      if(drop && Math.hypot(x-target[0]+delta*(box.x+box.width/2),y-target[1]+delta*(box.y+box.height/2))<(upright.matches?112:80))this.install(j);
-      else this.render(5);
-    }
     if(drag.i===3){
       if(drop && this.gasProgress>=.87)this.finishGas();
       else if(!drop){

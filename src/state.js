@@ -1,12 +1,11 @@
 export const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 export const mix = (start, end, amount) => start + (end - start) * amount;
 export const ramp = (value, start, end) => clamp((value - start) / (end - start));
-export const moduleNames = ['牛形轮廓', '英文灯管', '中文灯管'];
-export const initial = { legs: 30, distant: false, design: false, enteredWorkshop:false, craftIndex:0, trace: 0, heat: 0, seal: 0, bend: 0, blow: false, modules: [], tested: false, lit: false, found: false, shop: { name:'', kind:'sweet', color:'acid', shape:'round', lit:false } };
+export const initial = { legs: 30, distant: false, design: false, enteredWorkshop:false, craftIndex:0, trace: 0, heat: 0, seal: 0, bend: 0, blow: false, clips: [], tested: false, lit: false, found: false, shop: { name:'', kind:'sweet', color:'acid', shape:'round', lit:false } };
 const key = 'writing-with-light-v1';
 
 export function craftCompletion(s){
-  return [s.trace===1,s.heat===1,s.bend===1,s.seal===3,s.tested,s.modules.length===3];
+  return [s.trace===1,s.heat===1,s.bend===1,s.seal===3,s.tested,s.clips.length===3];
 }
 
 export function validState(loaded) {
@@ -18,7 +17,8 @@ export function validState(loaded) {
   next.heat = Number.isFinite(stored.heat) ? clamp(stored.heat) : 0;
   next.bend = Number.isFinite(stored.bend) ? clamp(stored.bend) : 0;
   next.seal = Number.isInteger(stored.seal) ? clamp(stored.seal,0,3) : 0;
-  next.modules = Array.isArray(stored.modules) ? [...new Set(stored.modules.filter(index => [0, 1, 2].includes(index)))] : [];
+  next.clips = Array.isArray(stored.clips) ? [...new Set(stored.clips.filter(index => [0, 1, 2].includes(index)))] : [];
+  if(next.clips.length<3)next.lit=false;
   next.enteredWorkshop=next.design && stored.enteredWorkshop!==false;
   const unfinished=craftCompletion(next).indexOf(false);
   const limit=unfinished<0?6:unfinished;

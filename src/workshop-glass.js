@@ -1,6 +1,6 @@
 // Each band of the atlas is an unwrapped painted pipe, indexed by distance along
 // the centreline and distance across the wall. Both coordinates follow the bend.
-const materialRow = {cold: 0, hot: 1, lit: 2};
+const materialRow = {cold: 0, hot: 1};
 const sectionHeight = 193;
 const centre = (sectionHeight - 1) / 2;
 let atlasPromise;
@@ -61,8 +61,10 @@ function paintSurface(group, atlas, boardWidth, boardHeight) {
   // Keep a round section on narrow displays even though the artboard is stretched.
   const ratio = Math.min(window.devicePixelRatio || 1, 1.45, 1800/boardWidth);
   const boxUnits=group.ownerSVGElement.viewBox.baseVal;
-  const sx = boardWidth/boxUnits.width*ratio, sy = boardHeight/boxUnits.height*ratio;
-  const wallRadius = Math.min(30,Math.max(11,boardWidth/1366*24))*ratio;
+  // The final shot bakes the glass in drawing units. Camera moves affect wall and highlights together.
+  const fixed=group.classList.contains('work-glass');
+  const sx=fixed?5:boardWidth/boxUnits.width*ratio, sy=fixed?5:boardHeight/boxUnits.height*ratio;
+  const wallRadius = fixed ? sx*5.6 : Math.min(30,Math.max(11,boardWidth/1366*24))*ratio;
   const band = material === 'cold' ? 25 : centre;
   const radius = wallRadius*band/24;
   const box = path.getBBox(), pad = radius+3;
@@ -73,7 +75,7 @@ function paintSurface(group, atlas, boardWidth, boardHeight) {
   const ctx=canvas.getContext('2d'), frame=ctx.createImageData(width,height);
   const raster={width,height,pixels:new Uint32Array(frame.data.buffer),depth:new Uint8Array(width*height).fill(255),
     ink:atlas.pixels,row:materialRow[material]*sectionHeight,phase:Number(group.dataset.phase),atlasWidth:atlas.width};
-  const count=Math.max(1,Math.ceil(length/7));
+  const count=Math.max(1,Math.ceil(length/(fixed?1:7)));
   const points=Array.from({length:count+1},(_,i)=>{
     const d=length*i/count, p=path.getPointAtLength(d);
     return {x:p.x*sx-ox, y:p.y*sy-oy, u:d};

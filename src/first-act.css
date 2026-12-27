@@ -109,7 +109,7 @@
 .board-0 {background-color:#eef0f5;color:#343539;background-image:linear-gradient(#8280801a 1px,transparent 1px),linear-gradient(90deg,#8280801a 1px,transparent 1px);background-size:24px 24px}
 .board-0 .feedback {color:#535451}
 .glass,.pattern,.bend-target,.test-light,.tick,.electrodes {fill:none;stroke-linecap:round;stroke-linejoin:round}
-.template,.bend-target,.socket {stroke:#94949a;stroke-dasharray:6 8;stroke-width:2;fill:none}
+.template,.bend-target {stroke:#94949a;stroke-dasharray:6 8;stroke-width:2;fill:none}
 .tracing {stroke:#38383e;stroke-width:4}
 .trace-hit {stroke:transparent;stroke-width:80;pointer-events:stroke}
 .grab {touch-action:none;cursor:grab}.grab:active {cursor:grabbing}
@@ -119,29 +119,15 @@
 .torch {cursor:move}.bend-target {stroke:#b0afb5;stroke-width:2}
 .cutaway rect {stroke:#9ba9b8;stroke-width:2;fill:#262b33}
 .electrodes {stroke:#b5a192;stroke-width:6;transition:opacity .4s}
-.test-light {stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease-in-out}
-.board-4::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 28% at 65% 57%,#d3522842,transparent);opacity:0;transition:opacity .8s}
-.powered::before {opacity:1}.powered .test-light{stroke-dashoffset:0}
-.backplate {fill:#24272c;stroke:#676974;stroke-width:1.5}
-.assembly :is(.piece,.mounted,.socket) {fill:none;stroke:#b6b9bb;stroke-width:4;stroke-linejoin:round}
-.assembly .socket {stroke:#72747b;stroke-width:3}
-.assembly .piece {pointer-events:bounding-box;stroke:#d9d3c7}
-.assembly text {font:italic 72px/1 sans-serif}.assembly .small-en {font-size:54px}.assembly .cn {font:50px var(--story-body)}
 @media(max-width:680px){
  .craft-board{min-height:650px}
  .craft-copy,.board-1 .craft-copy,.board-2 .craft-copy,.board-3 .craft-copy,.board-4 .craft-copy,.board-5 .craft-copy {top:auto;bottom:4%;left:7%;width:84%;padding:12px 0;background:linear-gradient(90deg,#15171cf2,#15171ce6 75%,transparent)}
  .board-0 .craft-copy{background:linear-gradient(90deg,#e8e6def5,#e8e6deef 75%,transparent)}
  #app main .craft-copy h2 {font-size:34px}.craft-copy p{font-size:16px}
 
- .board-5 .assembly {transform:translate(-460px,-180px) scale(1.2)}
  .leg-comparison{inset-inline:3%;gap:5vw}.leg-comparison figure{width:42%}
 }
 @media(prefers-reduced-motion:reduce){.leg-comparison figure,.particles .drift{animation:none}.test-light,.board-4::before{transition:none}}
-.finished-sign {width:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.finished-sign .sign-part {stroke:#777780;stroke-width:5;transition:stroke .35s,filter .65s}
-.energized .finished-sign .sign-part {stroke:#fff3dd;filter:drop-shadow(0 0 4px #ffdcbe)}
-.energized .finished-sign .part-1 {stroke:#a5ffb2;filter:drop-shadow(0 0 5px #68ed87)}
-.energized .finished-sign .part-2 {stroke:#ffaf86;filter:drop-shadow(0 0 4px #fa6751)}
 .board-1 .torch rect:first-child,.bend-end circle:first-child {pointer-events:all}
 @media(max-width:680px){
  .board-2 .craft-copy {top:15%;bottom:auto;left:35%;width:60%;background:transparent}
@@ -174,10 +160,8 @@
 .bend-target {stroke:#c0a47a;stroke-width:3}
 .board-2.step-done .bend-socket,.board-2.step-done .bend-end {visibility:hidden}
 .board-4 [data-action=power]::before {content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#63656a;border:1px solid #a1a3a8}
-.board-4.powered [data-action=power]::before {background:#ffa56a;box-shadow:0 0 8px #ff975d}
+.board-4.powered [data-action=power]::before {background:#fff7e8;box-shadow:0 0 8px #fff7e8}
 .craft-tools button:first-of-type,.step-done .craft-tools [data-action=next] {border-color:currentColor}
-.assembly .socket {stroke:#baa57e;stroke-width:4;stroke-dasharray:8 9}
-.assembly .mounted {stroke:#c2dbcb}
 .board-3 .craft-copy {top:48%}
 @media(max-width:680px){
  .board-0 .craft-art {inset:12% 6% auto auto;width:87%;height:44%}
@@ -185,13 +169,11 @@
  .source-design {position:absolute;bottom:calc(100% + 16px);left:0;flex-direction:column;align-items:flex-start;gap:3px}
  .source-design svg {width:62px;height:49px}.source-design figcaption{font-size:12px}
  .craft-tools button {padding-inline:9px}
- .board-5 .assembly {transform:translate(-435px,-100px) scale(1.03)}
 }
 
 .heat-direction {fill:none;stroke:#c8aa83;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .step-done .heat-direction {visibility:hidden}
 
-.assembly .receiving {stroke:#f1ce8f;stroke-width:6}
 
 .paper-guide {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .22s;fill:none;stroke:#777674;stroke-width:1.5}
 .step-done .paper-guide {opacity:.8}
@@ -219,16 +201,12 @@
 .craft-atmos {pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
 .board-0 {background-color:#e8e7df;background-image:linear-gradient(#85818414 1px,transparent 1px),linear-gradient(90deg,#85818414 1px,transparent 1px),radial-gradient(ellipse at 85% 76%,#c9d0da,transparent 52%),linear-gradient(153deg,#f2efe3,#e9e8e1 48%,#dedce4);background-size:24px 24px,24px 24px,100% 100%,100% 100%}
 .board-1 {--tint-x:48%;--tint-y:28%}.board-2{--tint-x:21%;--tint-y:72%}.board-3{--tint-x:69%;--tint-y:34%}
-.board-4{--tint-x:65%;--tint-y:64%}.board-5{--tint-x:83%;--tint-y:78%}
 .tip-reflection {opacity:calc(.62 + var(--heat,0)*.38)}
 .board-1.step-done .flame-light {opacity:.24}
-.board-4::before {background:radial-gradient(ellipse 35% 13% at 63% 59%,#ffda816b,#f59b8747 33%,#b673b42b 68%,transparent),radial-gradient(ellipse 53% 17% at 66% 66%,#b48cc247,transparent)}
-.board-5 .backplate {fill:#24232fbb;stroke:#9690ab}
 .craft-tools [data-action=next] {background:#f5dda5;color:#2c2934;border:1px solid #ffebc2}
 .board-0 .craft-tools [data-action=next]{background:#383641;color:#f6eedb}
 @media(max-width:680px){
   .craft-copy,.board-0 .craft-copy,.board-1 .craft-copy,.board-3 .craft-copy,.board-5 .craft-copy {background:none}
-  .board-5 .assembly {transform:translate(-435px,-155px) scale(1.03)}
   .form-tools {align-items:center}
 }
 
@@ -243,19 +221,10 @@
 .craft-art .glass.painted > path {visibility:hidden}
 .craft-art .paint canvas {display:block;width:100%;height:100%}
 .craft-art .pen {pointer-events:auto;stroke:none}
-.board-4 .test-light {
-  fill:none;stroke:white;filter:none;stroke-linecap:butt;stroke-width:680;pointer-events:none
-}
 .craft-art .warm-paint .wall {stroke:#e9785e}
 .craft-art .warm-paint .bore {stroke:#ffad64}
-.craft-art .lit-paint .wall {stroke:#ebaece}
-.craft-art .lit-paint .bore {stroke:#ffde8c}
-.discharge {visibility:hidden}
-.powered .discharge {visibility:visible}
 .board-1 .heat-direction {opacity:.75}
-.board-4.powered::before {opacity:.43}
 .cutaway .section-reflection {fill:none;stroke:#c0c8d7;stroke-width:1.4;opacity:.6}
-.board-5 .assembly :is(.mounted,.piece) {stroke:#a9b4c1;stroke-width:5;stroke-linecap:round}
 @media(max-width:680px) {
   .burner-body {transform:scale(2.6,.81)}
   .board-1 .craft-copy {left:20%;width:76%}
@@ -278,7 +247,7 @@
 .working-heat {opacity:0;transition:opacity .2s}
 .board-1:not(.step-done) .torch:active .working-heat,.board-1:not(.step-done):has([data-action=redo]:not([hidden])) .working-heat {opacity:1}
 .bend-target {transition:opacity .5s}
-.step-done .bend-target,.step-done .assembly .backplate,.step-done .assembly .socket,.board-5.step-done .route {opacity:0}
+.step-done .bend-target {opacity:0}
 .gas-key {display:flex;gap:1.45em;font-size:14px;margin:.85em 0}
 .gas-key span::before {content:"";display:inline-block;width:.68em;height:.68em;background:#f4d2ad;border-radius:50%;margin-right:.5em}
 .gas-key span+span::before {background:#8ee3f4}
@@ -288,22 +257,8 @@
 .particles .drift {animation:gas-drift 3s ease-in-out infinite alternate}
 @keyframes gas-drift {from{transform:translate(-8px,5px)}to{transform:translate(8px,-6px)}}
 .board-4 {background:#111218}
-.board-4 .craft-atmos {opacity:0;transition:opacity 1s}
-.board-4.powered .craft-atmos {opacity:.95}
-.board-4::before {background:radial-gradient(ellipse 38% 27% at 38% 59%,#fb739878,transparent),radial-gradient(ellipse 42% 34% at 61% 59%,#ffdc797d,transparent),radial-gradient(ellipse 20% 48% at 85% 38%,#57e8bd68,transparent)}
-.board-4.powered::before {opacity:1}
-.board-4.step-done .feedback,.board-4.step-done .feedback::before {animation-delay:.75s}
 .board-3.step-done .feedback,.board-3.step-done .feedback::before {animation-delay:.8s}
-.board-5 .assembly .piece-caption {font:500 17px var(--story-body);text-anchor:middle;fill:#f1d6ad;pointer-events:none}
-.assembly :is(.socket,.backplate),.board-5 .route {transition:opacity .5s}
-.assembly .fitted {display:none}
-.assembly.fitting .socket:not(.receiving) {opacity:.12}
-.assembly.fitting .receiving {stroke:#ffe799;stroke-width:7;filter:drop-shadow(0 0 5px #ffa365)}
-.board-5 .assembly {transition:transform .75s ease}
-.board-5.step-done .assembly {transform:translate(-300px,-98px) scale(1.19)}
-.board-5.step-done .assembly .mounted {stroke:#dfe6ea;stroke-width:6}
 @media(max-width:680px){
-  .board-5 .assembly .piece-caption {font-size:25px}
   .board-5 .craft-copy {width:89%;bottom:1%}
   .board-3 .craft-copy {width:73%}
   .board-0 .source-design {bottom:calc(100% + 3px)}
@@ -317,7 +272,6 @@
 .board-5 .craft-label,.board-2 .craft-label,.board-3 .craft-label {left:40%}
 @media(max-width:680px){
   .board-5 .craft-copy {max-width:none}
-  .board-5 .route {opacity:.14;mask-image:linear-gradient(#000,transparent 23%)}
   .board-5 .craft-label,.board-2 .craft-label,.board-3 .craft-label {left:auto;right:6%}
   .board-3 .craft-label {font-size:12px;letter-spacing:0;right:3%}
   .board-0 .craft-tools {gap:4px}
@@ -363,4 +317,59 @@
   .board-3 .craft-copy .feedback {min-height:3.4em}
   .board-3 .craft-copy h2 {margin-bottom:4px}
   .board-3 .gas-key {margin:.4em 0}
+}
+
+/* One physical workpiece for both sheets. Only the captions scroll across it. */
+.tube-stage {display:grid;grid-template-columns:100%;grid-template-rows:auto auto;position:relative;background:#111218;overflow-anchor:none}
+.tube-stage .craft-board {grid-column:1;background:none;pointer-events:none;z-index:1}
+.tube-stage .board-4.craft-board {grid-row:1}
+.tube-stage .board-5.craft-board {grid-row:2}
+.tube-stage .bench-pin {position:sticky;top:0;align-self:start;grid-area:1/1/3/2;height:100svh;overflow:hidden;background:radial-gradient(ellipse at 53% 70%,#25252d,#101117 69%)}
+.bench-pin .craft-art {pointer-events:none;overflow:visible;transform-origin:0 0}
+.bench-pin.turning .craft-art {will-change:transform}
+@media (prefers-reduced-motion:no-preference){
+  .bench-pin.turning .installed-tubes {animation:reveal-tubes 790ms ease-in-out 508ms both}
+  .bench-pin.turning::after {animation:clear-shadow 790ms ease-in-out 508ms both}
+  @keyframes reveal-tubes {from{opacity:.18}to{opacity:1}}
+  @keyframes clear-shadow {from{opacity:.82}to{opacity:0}}
+}
+.bench-pin .test-light {stroke-linecap:butt}
+.bench-pin .glass.work-glass .wall {stroke-width:11}
+.bench-pin .glass.work-glass .bore {stroke-width:9}
+.bench-pin .glass.work-glass .shine {stroke-width:.8;transform:translate(0,-3.6px)}
+.bench-pin .lit-paint {opacity:0;transition:opacity .22s}
+.bench-pin.powered .lit-paint {animation:ignite-tube 520ms linear both}
+.bench-pin .lamp-fade {opacity:var(--current,1)}
+@keyframes ignite-tube {0%{opacity:0}23.077%{opacity:1}39%{opacity:.82}62%{opacity:.965}100%{opacity:1}}
+.board-4.step-done .feedback,.board-4.step-done .feedback::before {animation-delay:.38s}
+.bench-pin::before {
+  content:"";position:absolute;z-index:1;inset:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:url('../assets/ui/prologue-grain.svg');opacity:calc(.27 * var(--mount,0))
+}
+.bench-pin::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(160deg,#101117 15%,transparent 50%);
+  opacity:calc(var(--mount,0) * (1 - var(--surround,.18)))
+}
+.bench-pin .mount-plane {opacity:var(--mount,0)}
+.bench-pin .installed-tubes {opacity:var(--surround,.18)}
+.bench-pin .clasp-set {opacity:var(--clasps,0)}
+.bench-pin.fastening .clip-rail {pointer-events:stroke}
+.bench-pin.fastening .pipe-clip {pointer-events:all;outline:none}
+.pipe-clip .jaw {transform-origin:0 -8px;transform:rotate(-141deg) scaleY(.88);transition:transform .24s cubic-bezier(.25,.9,.35,1.16);filter:drop-shadow(-2px 1.6px 1px #0c090cc7)}
+.pipe-clip .contact {opacity:.3;transition:opacity .21s}
+.pipe-clip[aria-pressed=true] .jaw {transform:rotate(0deg);filter:drop-shadow(.45px .7px .5px #150a0c)}
+.pipe-clip[aria-pressed=true] .contact {opacity:.86}
+.pipe-clip[aria-pressed=false]:is(:hover,:focus-visible) .jaw {filter:drop-shadow(0 0 2px #ffe6b6) brightness(1.24)}
+.tube-stage .craft-board .craft-label {left:var(--gutter);right:auto}
+.tube-stage .craft-board .craft-copy {left:9.69%;top:18%;bottom:auto;width:min(440px,46vw);max-width:none;background:none}
+.tube-stage .craft-copy p.instructions {max-width:22em}
+.tube-stage .board-5.step-done .craft-copy {width:min(385px,35%);top:38%;left:6%}
+.tube-stage .board-5.revealing .craft-copy {opacity:0;transition:opacity .21s}
+.tube-stage .board-5.revealing .craft-tools {pointer-events:none}
+.tube-stage .board-5.step-done .craft-copy {animation:ink-in .45s ease both}
+@media(prefers-reduced-motion:reduce){
+  .bench-pin.powered .lit-paint {opacity:1;animation:none}
+  .pipe-clip .jaw,.pipe-clip .contact {transition:none}
+  .tube-stage .board-5.step-done .craft-copy {animation:none}
 }
