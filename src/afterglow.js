@@ -1,5 +1,5 @@
-import {atlas, link} from './content.js';
-import {historicalSection,museumTransition} from './history.js';
+import {atlas} from './content.js';
+import {historicalSection,createArchive} from './history.js';
 import {streetMount} from './street-mount.js';
 import {clamp,ramp} from './state.js';
 
@@ -89,13 +89,11 @@ export function nightScenes(){
           <small>森美餐厅霓虹招牌　·　数字复原</small>
           <h2>再次相遇</h2>
           <p>如今，这头牛被香港M+博物馆收藏。它离开了街道，却没有离开这座城市的记忆。</p>
-          <aside>街景与乘车画面依据叶凤仪口述进行情境演绎，非历史影像。<br>
-            ${link('object','M+ 馆藏 2015.304')}　${link('audio','叶凤仪口述')}　${link('removal','拆卸记录')}
-          </aside>
+          <aside>街景与乘车画面依据叶凤仪口述进行情境演绎，非历史影像。</aside>
         </div>
+        ${historicalSection()}
       </div>
     </article>
-    ${historicalSection()}
     <article id="finale" class="memory" hidden>
       <div class="night-frame">
         <div class="last-words" inert>
@@ -114,9 +112,10 @@ export function memorySequence(audio){
   const button=document.getElementById('alight');
   const footer=document.querySelector('.site-footer');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const archive=createArchive(document.getElementById('ending'));
   function unlock(){
     for(const scene of scenes.slice(2)) scene.hidden=false;
-    document.getElementById('history').hidden=false;
+    archive.open();
     footer.hidden=false;
   }
   button.addEventListener('click',()=>{
@@ -155,13 +154,9 @@ export function memorySequence(audio){
         value('landmark',1-ramp(t,.05,.62));
         value('memory-copy',ramp(t,.48,.76));
       }else if(scene.id==='ending'){
-        value('museum-caption',1-ramp(t,.18,.55));
-        value('museum-light',1-ramp(t,.25,.78));
-        value('archive',1-ramp(t,.58,1));
-        museumTransition(scene,t,reduced.matches);
-        scene.querySelector('.night-caption').inert=t>.53;
+        archive.update(-bounds.top,reduced.matches);
       }else if(scene.id==='finale'){
-        value('first-line',ramp(t,0,.25));
+        value('first-line',ramp(-bounds.top/height,-.32,.30));
         value('second-line',ramp(t,.26,.49));
         value('title',ramp(t,.51,.77));
         scene.querySelector('.last-words').inert=t<.62;
