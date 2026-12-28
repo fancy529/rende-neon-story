@@ -157,10 +157,7 @@
   #app .night-caption h2 {font-size:clamp(26px,6.9vw,42px)}
   .night-caption p,.last-words p {font-size:16px}
   #city .avenue {background-position:29% center}
-  .balcony:not(.route-view) {left:63%;top:39%;width:163vw;mask-image:linear-gradient(transparent,#000 17% 82%,transparent)}
-  .route-view {width:153vw;top:50%;bottom:auto;transform:translate(calc(66% - 207% * var(--ride,0)),-50%)}
   .bus-window {background:linear-gradient(#222337 5%,#51506c 70%,#222536)}
-  .passing-blocks {mask-image:linear-gradient(transparent,#000 16% 85%,transparent)}
   .window-glint::after {
     content:"";position:absolute;inset:0;
     background:
@@ -168,11 +165,7 @@
       radial-gradient(ellipse 24% 14% at 45% 86%,#566bfe57,transparent),
       radial-gradient(ellipse 32% 19% at 77% 86%,#fc95623b,transparent);
   }
-  .route-view img {mask-image:linear-gradient(transparent,#000 13% 88%,transparent)}
 
-  .museum-object .landmark {width:65vw;max-width:47svh;left:50%;top:32%}
-  #ending .night-caption {width:88%;bottom:7%}
-  #ending aside {margin-top:.9em;font-size:13px}
   .last-words p {font-size:clamp(13px,4vw,18px);letter-spacing:0}
 }
 @media(max-aspect-ratio:1/1),(max-width:860px),(max-height:615px) {
@@ -202,9 +195,6 @@
 
 .stop-disc {position:absolute;left:60.62%;top:79.26%;width:2.1%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 9px #ff73786e;background:radial-gradient(circle at 31% 30%,#ffae83,#e95356 49%,#c74859 75%);border:1px solid #ffb69daa}
 .stop-disc::before {content:"";position:absolute;inset:44% 19%;background:#fff3c6;border-radius:10px}
-@media(max-aspect-ratio:1/1){
- .route-view::before,.route-view::after {mask-image:linear-gradient(transparent,#000 10% 94%,transparent)}
-}
 
 .sound-switch {display:flex;align-items:center}
 #track-menu {padding:6px;min-height:42px;justify-content:center}
@@ -319,14 +309,6 @@
 @media(min-aspect-ratio:19/10) {
   #lighting .avenue {top:57%}
 }
-@media(max-aspect-ratio:1/1) {
-  #lighting .avenue {
-    width:min(249vw,177.69svh);top:43%;transform:translate(-63%,-50%) scale(calc(1 + var(--camera,0)*.08));
-    mask-image:linear-gradient(transparent,#000 9% 92%,transparent)
-  }
-  #lighting .night-caption {bottom:6%}
-}
-
 /* Museum illustration and documentary photographs share a single camera. */
 #history {
   --head:clamp(64px,10svh,106px);

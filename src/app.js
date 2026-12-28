@@ -206,7 +206,7 @@ byId('street-power').addEventListener('click', () => {
 });
 
 renderLighting();
-const updateMemory=memorySequence(audio);
+const {updateMemory,trackNightFrame}=memorySequence(audio);
 
 const [intro, origin, workshopSection, lighting, city] = sceneElements;
 
@@ -219,6 +219,7 @@ const within = (section, position) => clamp((position - section.offsetTop) / Mat
 
 function update() {
   queued = false;
+  trackNightFrame();
   const y = window.scrollY;
   // Only crossing back to the cover starts a fresh run. Scrolling back
   // through any of the intermediate scenes is a review.

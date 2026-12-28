@@ -127,7 +127,31 @@ export function memorySequence(audio){
     removal.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
   });
 
-  return function updateMemory(){
+  // Rotating a phone changes the height of all the preceding chapters.
+  // Restore the shot before the main scroll handler reads the page offset.
+  const landscape=matchMedia('(orientation:landscape)');
+  const frames=[...document.querySelectorAll('.night-plate'),...scenes];
+  const travel=scene=>Math.max(1,scene.offsetHeight-scene.firstElementChild.offsetHeight);
+  let saved;
+  function trackNightFrame(){
+    if(!navigator.maxTouchPoints || frames[0].hidden){saved=null;return;}
+    if(saved && saved.wide!==landscape.matches && !saved.scene.hidden){
+      const {scene,progress,photo}=saved;
+      const offset=photo?archive.restore(photo):travel(scene)*progress;
+      window.scrollBy({top:scene.getBoundingClientRect().top+offset,behavior:'instant'});
+    }
+    saved=null;
+    for(const scene of frames){
+      if(scene.hidden)continue;
+      const {top,bottom}=scene.getBoundingClientRect();
+      if(top>1 || bottom<innerHeight-1)continue;
+      saved={scene,progress:clamp(-top/travel(scene)),wide:landscape.matches};
+      if(scene.id==='ending')saved.photo=archive.bookmark(-top);
+      break;
+    }
+  }
+
+  function updateMemory(){
     let ride=null;
     const height=window.innerHeight;
     for(const scene of scenes){
@@ -163,5 +187,6 @@ export function memorySequence(audio){
       }
     }
     audio.setBus(ride);
-  };
+  }
+  return {updateMemory,trackNightFrame};
 }
