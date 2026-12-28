@@ -92,7 +92,9 @@ export function createArchive(scene){
   function measure(){
     if(history.hidden || !frame.offsetWidth)return;
     const w=frame.clientWidth,h=frame.clientHeight;
-    const centers=photos.map(photo=>photo.parentElement.offsetLeft+photo.offsetWidth/2);
+    // A mobile caption can be wider than its photo. Follow the centre
+    // of the whole figure, with the photograph centred inside it.
+    const centers=photos.map(({parentElement:figure})=>figure.offsetLeft+figure.offsetWidth/2);
     // The two street portraits share a final spread wherever they fit.
     const pairWidth=strip.offsetWidth-photos.at(-2).parentElement.offsetLeft;
     if(pairWidth<=w*.87){
@@ -165,5 +167,21 @@ export function createArchive(scene){
     measure();
     update(0,false);
   }
-  return {open,update};
+  // Only the horizontal part scales with the width of the phone. Keep
+  // the dissolve and final hold in units of the frame's height.
+  function bookmark(offset){
+    const {lead,hold,distance}=layout;
+    const film=offset-lead-hold;
+    if(film<=0)return {lead:offset/(lead+hold)};
+    if(film>=distance)return {tail:(film-distance)/frame.clientHeight};
+    return {film:film/distance};
+  }
+  function restore(position){
+    measure();
+    const {lead,hold,distance}=layout;
+    if(position.lead!=null)return position.lead*(lead+hold);
+    if(position.tail!=null)return lead+hold+distance+position.tail*frame.clientHeight;
+    return lead+hold+distance*position.film;
+  }
+  return {open,update,bookmark,restore};
 }

@@ -59,9 +59,6 @@
   .night-caption,.night-caption p {text-wrap:pretty}
   .ride .night-caption p {text-wrap:pretty;padding:0 8px}
   #city .avenue {background-position:47% center;transform:scale(calc(1 + .19*var(--spread,0)))}
-  .balcony:not(.route-view) {width:min(184vw,148svh);top:41%}
-  .route-view {width:min(174vw,144svh)}
-  .ride .night-caption button {bottom:max(10px,env(safe-area-inset-bottom),calc(var(--sill)*.5 - 56px))}
 }
 @media (max-aspect-ratio:1/1) and (max-height:735px) {
   .light-prologue .lp-shot-1 .lp-cover h1 {font-size:min(21vw,13svh)}
@@ -77,7 +74,6 @@
   .leg-comparison {inset:14% 3% 47%}
   .form-story {bottom:3%}
   .form-end {gap:5px 9px;font-size:13px}
-  .ride {--sill: max(134px,21%)}
   #app .ride .night-caption h2 {font-size:22px}
   .ride .night-caption p {font-size:14px}
 }
@@ -91,8 +87,6 @@
   .form-end summary,.form-end [data-revise] {min-height:36px;padding-block:6px}
   .board-3 .craft-label {line-height:1.4}
   .board-3 .craft-label b::before {content:"";display:block}
-  .balcony:not(.route-view) {left:67%}
-  .route-view {transform:translate(calc(69% - 207% * var(--ride,0)),-50%)}
 }
 @media (max-aspect-ratio:1/1) and (max-height:735px) {
   .leg-comparison {inset-block:14% 48%}
@@ -157,7 +151,6 @@
   .board-4 .craft-tools {margin-left:20%}
   .board-5 .craft-copy {width:30%;bottom:6%}
   .board-5 .craft-tools button {font-size:12px;padding-inline:4px}
-  #lighting .night-caption {width:46%;bottom:12%}
   .night-caption small,.night-caption aside,#ending aside {font-size:12px;line-height:1.4}
   .night-caption h2,.night-caption button {margin:6px 0}
   #neighbours .night-caption,#removed .night-caption {left:48%;width:47%;bottom:6%}
@@ -187,4 +180,148 @@
 @media(min-aspect-ratio:1/1) and (min-height:561px) and (max-height:740px){
   .tube-stage .craft-board:not(.step-done) .craft-copy,.tube-stage .board-4.step-done .craft-copy {width:60%;top:17%}
   .tube-stage .craft-board .craft-copy p.instructions {max-width:34em}
+}
+
+/* The pictures keep their original proportions. Only the soft spill from
+   sky and pavement carries beyond the illustration into the reading area. */
+@media (max-aspect-ratio:1/1), (orientation:landscape) and (max-height:560px) {
+  #lighting .night-frame {--backdrop:url('../assets/backgrounds/avenue.webp');--origin:67%}
+  :is(#neighbours,#removed) .night-frame {--backdrop:url('../assets/backgrounds/garden.webp');--origin:40%}
+  :is(#lighting,#neighbours,#removed) .night-frame::before {
+    content:"";position:absolute;inset:-6%;
+    background:var(--backdrop) var(--origin) 50% / cover no-repeat;
+    filter:blur(19px);opacity:.52;
+  }
+  #lighting .night-frame::before {opacity:.18;transition:opacity .5s}
+  #lighting.energized .night-frame::before {opacity:.63;transition:opacity 1.05s .19s}
+  .night-frame {height:100dvh}
+  #ending {height:calc(221dvh + var(--run,0px))}
+  /* Wide captions leave enough room for credits under portrait photos. */
+  #history:not([hidden]) {display:flex;flex-direction:column;justify-content:center}
+  .history-heading {flex:none}
+  .records {margin-top:0;align-items:center;flex:none}
+  .record {width:88vw}
+  .record-photo {width:min(100%,calc(var(--photo-height) * var(--ratio)));margin-inline:auto}
+  :is(.night-caption,.last-words) :is(button,a) {
+    touch-action:manipulation;min-height:46px;-webkit-tap-highlight-color:transparent
+  }
+  .night-caption button:active {background:#635678}
+}
+
+@media (max-aspect-ratio:1/1) {
+  /* Include the wall fixings at 87% and the tail at 47%, even at the
+     closest zoom. Sign, ironwork and reflections stay on the same plane. */
+  #lighting .avenue {
+    width:min(215vw,155svh);top:41%;transform-origin:66.8% 42%;
+    transform:translate(-66.8%,-50%) scale(calc(1 + var(--camera,0)*.056));
+    mask-image:linear-gradient(transparent,#000 14% 83%,transparent);
+  }
+  :is(#neighbours,#removed) .night-frame {--balcony-width:min(159vw,139svh)}
+  :is(#neighbours,#removed) .night-frame::before {
+    inset:0;background-size:var(--balcony-width) 100%;
+    background-position:calc(50% + 14.5vw) 50%;
+    filter:blur(16px);transform:scale(1.1);opacity:.75
+  }
+  :is(#lighting,#neighbours,#removed) .night-frame::after {
+    background:linear-gradient(#0d0e1a77,transparent 27% 52%,#0d0d1b82 71%,#0e0e1cf2 98%);
+  }
+  :is(#lighting,#neighbours,#removed,#ending) .night-caption {
+    left:6%;width:88%;bottom:max(6svh,env(safe-area-inset-bottom) + 16px)
+  }
+  :is(#neighbours,#removed,#ending) .night-caption {bottom:9%}
+  #lighting .night-caption button {margin-top:clamp(14px,2.6svh,26px)}
+  .balcony:not(.route-view) {
+    width:var(--balcony-width);left:64.5%;top:42%;
+    mask-image:linear-gradient(transparent,#000 14% 86%,transparent)
+  }
+  .museum-object {
+    background:radial-gradient(ellipse 45% 6% at 50% 58%,#e4b1562b,transparent),
+      radial-gradient(ellipse 68% 37% at 50% 36%,#54508176,transparent);
+  }
+  .museum-object .landmark {width:min(78vw,52svh);left:50%;top:36%}
+  #ending aside {margin-top:1em;font-size:13px;text-wrap:pretty}
+  #history {
+    --head:clamp(82px,12svh,114px);--notes:122px;
+    --photo-height:min(108vw,calc(100dvh - var(--bar-height) - var(--head) - var(--notes)));
+    padding-bottom:3svh
+  }
+  .history-heading {padding:0 6vw;flex-direction:column;align-items:start;justify-content:center;gap:6px}
+  #app #history h2 {font-size:clamp(21px,7vw,36px)}
+  .records {gap:12vw}
+  .record figcaption {text-align:left}
+  .record-number {margin-right:10px}
+  /* The stop, the plant and the bracket fit in the window together.
+     The side streets cover the whole opening and dissolve horizontally. */
+  .ride {--sill:clamp(137px,20dvh,214px);--rail:clamp(19px,5.6vw,40px)}
+  .passing-blocks {
+    background:linear-gradient(#212138,#343554 38%,#443651 77%,#26203b);
+  }
+  .route-view {
+    width:min(155vw,138svh);
+    transform:translate(calc(66.4% - 207% * var(--ride,0)),-50%);
+  }
+  .route-view img {mask-image:linear-gradient(transparent,#000 14% 89%,transparent)}
+  .route-view::before,.route-view::after {
+    z-index:1;top:50%;bottom:auto;height:max(100%,calc(100dvh - 2 * var(--sill)));
+    mask-image:linear-gradient(to left,transparent,#000 11%);
+    transform:translateY(-50%);
+  }
+  .route-view::before {left:-110%}
+  .route-view::after {right:-110%;transform:translateY(-50%) scaleX(-1)}
+  .ride .night-caption button {bottom:max(13px,calc(var(--sill) * .5 - 60px))}
+  #ride-home .night-caption p {margin-bottom:47px}
+  #missed .night-caption p span {display:block}
+  #missed .night-caption p {text-wrap:balance}
+}
+@media (max-aspect-ratio:1/1) and (max-height:735px) {
+  :is(#lighting,#neighbours,#removed,#ending) .night-caption {bottom:4.8svh}
+  :is(#lighting,#neighbours,#removed,#ending) .night-caption p {font-size:15px;line-height:1.6}
+  #ending .night-caption aside {margin-top:8px;line-height:1.55}
+  #lighting .avenue {top:39%}
+  .balcony:not(.route-view) {top:39%}
+  .museum-object .landmark {width:min(78vw,47svh);top:34%}
+}
+
+/* Leave room under the top bar for the horns and above the controls for
+   the luminous outline, including short landscape browser viewports. */
+@media (orientation:landscape) and (max-height:560px) {
+  #lighting .avenue {
+    left:auto;right:0;top:var(--bar-height);width:clamp(166svh,100vw,226svh);
+    transform-origin:68% 16%;transform:translateY(-9%) scale(calc(1 + var(--camera,0)*.065));
+    mask-image:linear-gradient(to right,transparent,#000 20%)
+  }
+  #lighting .night-frame::after {
+    background:linear-gradient(90deg,#100f20de,rgba(15,14,33,.65) 27%,transparent 54%),
+      linear-gradient(0deg,#100f20a8,transparent 37%);
+  }
+  #lighting .night-caption {bottom:6%;width:43%}
+  #lighting .night-caption h2 {margin:6px 0}
+  #lighting .night-caption button {margin:12px 0 0}
+  .balcony:not(.route-view) {
+    left:0;top:calc(50% + var(--bar-height)/2);transform:translateY(-50%);
+    width:clamp(165svh,100vw,254svh);
+    mask-image:linear-gradient(to right,#000 86%,transparent)
+  }
+  #history {
+    --head:44px;--notes:88px;
+    --photo-height:calc(100dvh - var(--bar-height) - var(--head) - var(--notes))
+  }
+  .record figcaption {text-align:center}
+  .record p,.record small {font-size:12px}
+  .records {gap:12vw}
+  .route-view img {object-fit:cover}
+  /* On a shallow window the sign scales by available height. The
+     mounting bolts still belong on the left building at 13% of the view. */
+  .balcony.route-view .landmark {
+    --reach:calc(95vw * .31);
+    width:min(25.65vw,43svh,calc((100dvh - 2 * var(--sill) - 32px) * 1.12));
+    left:auto;right:56%;top:50%;transform:translateY(-50%);
+  }
+  .balcony.route-view .landmark::before {width:calc(var(--reach) - 71%)}
+  .balcony.route-view .landmark::after {left:calc(100% - var(--reach));width:4px}
+  .ride {--sill:max(26dvh,calc(var(--bar-height) + 47px))}
+  #app .ride .night-caption h2 {margin-bottom:3px}
+  :is(#neighbours,#removed) .night-frame::after {
+    background:radial-gradient(ellipse 62% 58% at 85% 97%,#100f20d9,#1512288c 60%,transparent)
+  }
 }
