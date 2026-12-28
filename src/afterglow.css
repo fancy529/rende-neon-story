@@ -131,8 +131,8 @@
 .passing-blocks {position:absolute;inset:0;overflow:hidden;background:#211c36}
 .route-view {width:max(95vw,126svh);left:50%;top:50%;transform:translate(calc(60% - 207% * var(--ride,0)),-50%)}
 .route-view::before,.route-view::after {content:"";position:absolute;inset:0;background:url('../assets/backgrounds/avenue.webp') center/cover;filter:brightness(.72)}
-.route-view::before {right:95%;left:-148%;mask-image:linear-gradient(to left,transparent,black 4%)}
-.route-view::after {left:95%;right:-148%;transform:scaleX(-1);mask-image:linear-gradient(to left,transparent,black 4%)}
+.route-view::before {right:86%;left:-148%;mask-image:linear-gradient(to left,transparent,black 8%)}
+.route-view::after {left:86%;right:-148%;transform:scaleX(-1);mask-image:linear-gradient(to left,transparent,black 8%)}
 .ride .night-frame::after {background:linear-gradient(#15152844,transparent 22% 80%,#09091866)}
 .ride .night-caption {left:calc(var(--rail) + 5.4vw);bottom:calc(var(--sill) * .5);transform:translateY(50%);width:81%}
 .ride .night-caption button {position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
@@ -231,6 +231,22 @@
 .bench-pin .installed-tubes .part-0 {--size:9.7}
 .bench-pin .installed-tubes .part-1 {--size:9}
 .night-frame .finished-sign {display:block;width:100%;height:auto;overflow:visible}
+.painted-sign {position:relative;aspect-ratio:940/790}
+.painted-sign canvas {
+  position:absolute;pointer-events:none;
+  left:calc(-1 * var(--spill-x));top:calc(-1 * var(--spill-y));
+  width:calc(100% + 2 * var(--spill-x));height:calc(100% + 2 * var(--spill-y))
+}
+.install-sign .sign-board {filter:brightness(.77);transition:filter .4s}
+.energized .install-sign .sign-board {filter:brightness(1)}
+.balcony .painted-sign .sign-board {opacity:.90}
+.balcony .painted-sign::before {
+  content:"";position:absolute;inset:-18% -25%;
+  background:radial-gradient(ellipse 17% 21% at 80% 30%,#ffd9993d,transparent),
+    radial-gradient(ellipse 32% 31% at 20% 41%,#c9b5fe2b,transparent);
+  pointer-events:none
+}
+.route-view .painted-sign .sign-board {opacity:.88}
 .sign-current {opacity:var(--emission,0);transition:opacity .38s}
 .sign-wire {stroke:var(--light);stroke-width:var(--size)}
 .sign-haze,.sign-halo {stroke:var(--bloom)}
@@ -252,7 +268,23 @@
   isolation:isolate;transform-origin:63% 42%;
   transform:translate(-50%,-50%) scale(calc(1 + var(--camera,0)*.16))
 }
-.avenue-paint {filter:brightness(.73)}
+/* Let the sky keep its deep blue. The shopfronts and wet road catch
+   the light just after the tubes make contact. */
+.avenue-paint {
+  filter:brightness(.45) saturate(.78);
+  transition:filter .55s ease-out;
+}
+.avenue-paint::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,#10153066,transparent 67%),radial-gradient(ellipse at 64% 48%,transparent 21%,#21133755 90%);
+  transition:opacity .6s
+}
+#lighting.energized .avenue-paint {filter:brightness(.97) saturate(1.05);transition:filter 1.05s .19s}
+#lighting.energized .avenue-paint::before {opacity:.28;transition:opacity .95s .24s}
+#lighting .ironwork {opacity:.77;filter:blur(.55px);transition:opacity .6s}
+#lighting.energized .ironwork {opacity:.89}
+#lighting .lamp-spill {filter:blur(3.5px)}
+#lighting .avenue::after,.balcony:not(.route-view)::after {opacity:.36}
 #lighting .night-frame::after {
   background:linear-gradient(0deg,#0d0c1ab5,transparent 28%),
     radial-gradient(ellipse 61% 50% at 8% 102%,#0d0c1aec,#11101b86 55%,transparent)
@@ -265,7 +297,9 @@
 .lamp-spill,.metal-light {opacity:0;transition:opacity .52s}
 .lamp-spill {mix-blend-mode:screen}
 .energized .lamp-spill,.energized .metal-light {opacity:1;transition:opacity .92s .13s}
-.avenue::after,.balcony::after,.museum-object::after {
+/* Both route pseudo-elements are streets. The carriage already carries
+   its grain on .bus-shell::after, independent of the moving scenery. */
+.avenue::after,.balcony:not(.route-view)::after,.museum-object::after {
   content:"";position:absolute;inset:0;pointer-events:none;
   background:url('../assets/ui/prologue-grain.svg') repeat;mix-blend-mode:soft-light;opacity:.32
 }
@@ -273,13 +307,13 @@
 .balcony .landmark {transform:skewY(1.8deg);transform-origin:90% 32%}
 .balcony .landmark::before {
   content:"";position:absolute;right:71%;top:26%;width:43%;height:29%;z-index:-1;
-  border-block:clamp(2px,.27vw,5px) solid #353146;
+  border-block:clamp(1.6px,.22vw,4px) solid #433d55;opacity:.79;filter:blur(.48px);
   box-shadow:0 -1px #bba09c,0 1px #6b5d73,inset 0 1px #17192a,inset 0 -1px #9c8c88;
   background:linear-gradient(38deg,transparent 43%,#282337 44% 45%,#b5a790 45.7%,transparent 46%),
     linear-gradient(-47deg,transparent 58%,#38334e 59% 60%,#a08e88 60.4%,transparent 61%)
 }
 .balcony .landmark::after {
-  content:"";position:absolute;left:-14.8%;top:23%;height:35%;width:2%;
+  content:"";position:absolute;left:-14.8%;top:23%;height:35%;width:1.65%;opacity:.76;filter:blur(.55px);
   background:linear-gradient(90deg,#766883,#2b263b 60%,#695470);box-shadow:2px 2px 4px #120e245c
 }
 @media(min-aspect-ratio:19/10) {
