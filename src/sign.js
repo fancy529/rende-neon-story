@@ -1,3 +1,4 @@
+import {paintSign,hangPaintedSign} from './sign-paint.js';
 import {cowOutline, frontLegStroke} from './prologue-art.js';
 import {legShape, signParts} from './cow-study.js';
 
@@ -46,9 +47,19 @@ export function finishedSign(amount,id){
 }
 
 export function updateSigns(amount){
-  document.querySelectorAll('.install-sign, .landmark').forEach((host,i)=>{
-    if(host.dataset.amount===String(amount))return;
+  const hosts=[...document.querySelectorAll('.install-sign, .landmark')];
+  if(!hosts.length || hosts.every(el=>el.dataset.amount===String(amount)))return;
+  const sample=document.createElement('template');
+  sample.innerHTML=finishedSign(amount,'plate');
+  let paint;
+  try{
+    paint=paintSign(sample.content.firstElementChild);
+  }catch(error){
+    console.warn('Using the SVG neon drawing',error);
+  }
+  hosts.forEach((host,i)=>{
     host.dataset.amount=amount;
-    host.innerHTML=finishedSign(amount,'sammy-'+i);
+    if(paint)hangPaintedSign(host,paint);
+    else host.innerHTML=finishedSign(amount,'sammy-'+i);
   });
 }

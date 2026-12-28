@@ -184,7 +184,7 @@ export class WorkshopScene {
     board.querySelector('.source-outline').setAttribute('d',shape);
     board.querySelectorAll('.template,.tracing,.trace-hit,.source-leg').forEach(p=>p.setAttribute('d',leg));
     this.bench.design(amount);
-    updateSigns(amount);
+    if(state.design)updateSigns(amount);
     this.render(0);this.render(5);
     this.alignPaperGuide();
   }
